@@ -325,6 +325,41 @@ function TrackingForm({
   );
 }
 
+/** Prints a sample UPS label (Shippo test token only, never charged) to check the printer and setup. */
+function TestLabelButton() {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  async function run() {
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch("/api/shipping/label/test", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setMsg(data.error ?? "Couldn't create the test label.");
+      else window.open(data.labelUrl, "_blank", "noopener");
+    } catch {
+      setMsg("Network error, try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={run}
+        disabled={busy}
+        title="Sample UPS label, not charged. Does not touch any order."
+        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-opacity hover:opacity-70 disabled:opacity-40"
+        style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" }}
+      >
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
+        {busy ? "Creating…" : "Print test label"}
+      </button>
+      {msg && <span className="text-xs max-w-xs" style={{ color: "#DC2626" }}>{msg}</span>}
+    </div>
+  );
+}
+
 type ShipTo = { street1: string; street2?: string; city: string; state: string; zip: string };
 
 /** Buy the UPS label for a paid order (one click) and print the 4×6 PDF. */
@@ -497,6 +532,7 @@ function OrdersTab({
             <option key={s} value={s}>{STATUS_CONFIG[s]?.label ?? s}</option>
           ))}
         </select>
+        <TestLabelButton />
         <button
           onClick={exportCSV}
           disabled={filtered.length === 0}
