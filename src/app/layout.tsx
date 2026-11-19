@@ -15,6 +15,7 @@ import { PostHogProvider } from "@/components/PostHogProvider";
 import { CrispChat } from "@/components/CrispChat";
 import CookieConsent from "@/components/CookieConsent";
 import BackgroundMusic from "@/components/BackgroundMusic";
+import WelcomePopup from "@/components/WelcomePopup";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -82,6 +83,7 @@ export default function RootLayout({
                 <CrispChat />
                 <CookieConsent />
                 <BackgroundMusic />
+                <WelcomePopup />
               </LanguageProvider>
             </CartProvider>
           </PostHogProvider>
