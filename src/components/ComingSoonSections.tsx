@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { MERCH_PREVIEW, SUPPLEMENTS_PREVIEW } from "@/data/coming-soon";
+import { SUPPLEMENTS_PREVIEW } from "@/data/coming-soon";
+import { fetchMerch } from "@/lib/merch-db";
 import LaunchNotifyForm from "./LaunchNotifyForm";
 import PageHero from "./PageHero";
 import T from "./T";
@@ -111,8 +112,9 @@ export function SupplementsComingSoon({ standalone = false }: { standalone?: boo
   );
 }
 
-export function MerchComingSoon({ standalone = false }: { standalone?: boolean }) {
-  const merch = standalone ? MERCH_PREVIEW : MERCH_PREVIEW.slice(0, 4);
+export async function MerchComingSoon({ standalone = false }: { standalone?: boolean }) {
+  const all = await fetchMerch();
+  const merch = standalone ? all : all.slice(0, 4);
   const eyebrow = <T en="Coming soon" es="Próximamente" />;
   const title = <T en="Aurogen Merch" es="Merch Aurogen" />;
   const text = (
