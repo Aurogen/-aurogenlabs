@@ -5,6 +5,7 @@ import { sendOrderConfirmation, sendAdminOrderNotification } from "@/lib/email";
 import { resolveAttribution, REF_COOKIE } from "@/lib/affiliates";
 import { priceOrder, recordDiscountUse } from "@/lib/pricing";
 import { getStripe, stripeSecretKey, toCents } from "@/lib/stripe";
+import { squareEnabled, createSquareCheckout, SquareError } from "@/lib/square";
 import { DELIVERY_DAYS, isShippingMethod } from "@/lib/shipping";
 import { takeStock } from "@/lib/stock";
 
@@ -136,6 +137,36 @@ export async function POST(req: NextRequest) {
       });
     } catch (err) {
       console.error("Clerk phone save error:", err);
+    }
+
+    // Card payment with Square (PAYMENT_PROVIDER=square): hosted checkout, confirmed by the Square webhook.
+    if (squareEnabled([customerEmail, ...buyerEmails])) {
+      try {
+        const origin = req.nextUrl.origin;
+        const link = await createSquareCheckout({
+          id,
+          email: customerEmail,
+          lines: priced.lines,
+          discount: discount && discount.discount_amount > 0
+            ? { code: discount.code, amount: discount.discount_amount, codeId: discount.code_id ?? null }
+            : null,
+          shipping: {
+            label: shippingMethod === "overnight" ? "UPS Next Day Air (overnight)" : "UPS Ground",
+            amount: shipping,
+          },
+          redirectUrl: `${origin}/order-success?id=${encodeURIComponent(id)}&paid=1`,
+        });
+        return NextResponse.json({ success: true, id, total, shipping, items, date, checkoutUrl: link.url });
+      } catch (err) {
+        const detail = err instanceof SquareError ? err.detail : (err as Error).message;
+        console.error("Square checkout error:", detail);
+        await supabase.from("orders").update({ status: "cancelled", payment_status: "failed" }).eq("id", id);
+        const sandbox = process.env.SQUARE_ENVIRONMENT?.trim().toLowerCase() !== "production";
+        return NextResponse.json(
+          { error: "We couldn't start the card payment. Please try again in a moment.", ...(sandbox ? { detail } : {}) },
+          { status: 502 },
+        );
+      }
     }
 
     const stripe = getStripe();

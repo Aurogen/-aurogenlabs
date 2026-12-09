@@ -1,13 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { getServiceClient } from "@/lib/supabase-server";
 import { getStripe } from "@/lib/stripe";
-import { recordDiscountUse } from "@/lib/pricing";
-import { takeStock } from "@/lib/stock";
-import { sendOrderConfirmation, sendAdminOrderNotification } from "@/lib/email";
-import { syncOrderToQuickBooks } from "@/lib/quickbooks";
-import { trackOrderPlaced } from "@/lib/klaviyo";
-import { captureServerEvent } from "@/lib/posthog";
+import { markOrderPaid, markOrderUnpaid } from "@/lib/order-paid";
 
 export async function POST(req: Request) {
   const stripe = getStripe();
@@ -38,13 +32,7 @@ export async function POST(req: Request) {
     case "checkout.session.expired": {
       const session = event.data.object;
       const orderId = session.metadata?.order_id ?? session.client_reference_id;
-      if (orderId) {
-        await getServiceClient()
-          .from("orders")
-          .update({ status: "cancelled", payment_status: event.type === "checkout.session.expired" ? "expired" : "failed" })
-          .eq("id", orderId)
-          .neq("payment_status", "paid");
-      }
+      if (orderId) await markOrderUnpaid(orderId, event.type === "checkout.session.expired" ? "expired" : "failed");
       break;
     }
   }
@@ -58,49 +46,13 @@ async function markPaid(session: Stripe.Checkout.Session) {
     console.error("Stripe session without order id:", session.id);
     return;
   }
-
-  // Only the first delivery flips the order to paid; Stripe retries are ignored.
-  const { data: order, error } = await getServiceClient()
-    .from("orders")
-    .update({
-      payment_status: "paid",
-      status: "processing",
-      ...(session.amount_total != null ? { total: session.amount_total / 100 } : {}),
-    })
-    .eq("id", orderId)
-    .neq("payment_status", "paid")
-    .select("*")
-    .maybeSingle();
-
-  if (error) {
-    console.error("Stripe webhook order update error:", error.message);
-    throw new Error(error.message); // non-2xx makes Stripe retry later
+  try {
+    await markOrderPaid(orderId, {
+      amountTotal: session.amount_total != null ? session.amount_total / 100 : null,
+      discountCodeId: session.metadata?.discount_code_id || null,
+    });
+  } catch (err) {
+    console.error("Stripe webhook order update error:", (err as Error).message);
+    throw err; // non-2xx makes Stripe retry later
   }
-  if (!order) return;
-
-  const { id, name, email, address, items, total } = order;
-  await recordDiscountUse(session.metadata?.discount_code_id || null);
-  await takeStock(Array.isArray(items) ? items : []);
-
-  const results = await Promise.allSettled([
-    sendOrderConfirmation(email, {
-      id,
-      name,
-      items,
-      total: Number(total),
-      address,
-      date: order.created_at,
-      email,
-      discountCode: order.discount_code ?? null,
-      discountAmount: order.discount_amount != null ? Number(order.discount_amount) : null,
-      shipping: order.shipping_amount != null ? Number(order.shipping_amount) : null,
-    }),
-    sendAdminOrderNotification({ id, name, email, address, items, total: Number(total), shippingMethod: order.shipping_method ?? null }),
-    syncOrderToQuickBooks({ id, name, email, items, total: Number(total) }),
-    trackOrderPlaced({ id, name, email, items, total: Number(total) }),
-  ]);
-  results.forEach((r) => {
-    if (r.status === "rejected") console.error("Post-payment task error:", r.reason);
-  });
-  captureServerEvent(email, "order_placed", { order_id: id, total: Number(total) });
 }
