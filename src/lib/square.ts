@@ -48,8 +48,8 @@ async function squareFetch<T>(path: string, init: { method?: string; body?: unkn
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const errs = (data?.errors ?? []) as { code?: string; detail?: string }[];
-    throw new SquareError(`Square ${res.status}`, errs.map((e) => [e.code, e.detail].filter(Boolean).join(": ")).join(" · "));
+    const errs = (data?.errors ?? []) as { code?: string; detail?: string; field?: string }[];
+    throw new SquareError(`Square ${res.status}`, errs.map((e) => [e.code, e.detail, e.field].filter(Boolean).join(": ")).join(" · "));
   }
   return data as T;
 }
@@ -77,7 +77,7 @@ export async function createSquareCheckout(o: {
     lineItems.push({ name: o.shipping.label, quantity: "1", base_price_money: money(o.shipping.amount) });
   }
 
-  const data = await squareFetch<{ payment_link: { url: string; order_id: string } }>("/v2/online-checkout/payment-links", {
+  const create = (withEmail: boolean) => squareFetch<{ payment_link: { url: string; order_id: string } }>("/v2/online-checkout/payment-links", {
     method: "POST",
     body: {
       idempotency_key: `${o.id}-${Date.now()}`,
@@ -88,17 +88,26 @@ export async function createSquareCheckout(o: {
         ...(o.discount && o.discount.amount > 0
           ? { discounts: [{ name: o.discount.code.slice(0, 255), type: "FIXED_AMOUNT", amount_money: money(o.discount.amount), scope: "ORDER" }] }
           : {}),
-        metadata: { order_id: o.id, discount_code_id: o.discount?.codeId ?? "" },
+        // Square rejects empty metadata values.
+        metadata: { order_id: o.id, ...(o.discount?.codeId ? { discount_code_id: o.discount.codeId } : {}) },
       },
       checkout_options: {
         redirect_url: o.redirectUrl,
         ask_for_shipping_address: false,
         accepted_payment_methods: { apple_pay: true, google_pay: true },
       },
-      pre_populated_data: { buyer_email: o.email },
+      ...(withEmail ? { pre_populated_data: { buyer_email: o.email } } : {}),
       payment_note: `Aurogen order ${o.id}`,
     },
   });
+  // Square rejects some addresses; the email only prefills the form, so retry without it.
+  let data: Awaited<ReturnType<typeof create>>;
+  try {
+    data = await create(true);
+  } catch (err) {
+    if (err instanceof SquareError && /EMAIL/i.test(err.detail ?? "")) data = await create(false);
+    else throw err;
+  }
   return { url: data.payment_link.url, squareOrderId: data.payment_link.order_id };
 }
 
