@@ -158,7 +158,7 @@ export default function AgeGate() {
               </div>
 
               <p className="font-semibold mb-6" style={{ color: "#1D1D1F" }}>
-                {t("Are you 18 years of age or older?", "¿Tienes 18 años o más?")}
+                {t("Are you 21 years of age or older?", "¿Tienes 21 años o más?")}
               </p>
 
               <div className="flex gap-3">
@@ -167,7 +167,7 @@ export default function AgeGate() {
                   className="flex-1 py-3 px-6 rounded-full font-semibold text-white transition-opacity hover:opacity-85"
                   style={{ background: "#1D1D1F" }}
                 >
-                  {t("Yes, I am 18+", "Sí, soy mayor de 18")}
+                  {t("Yes, I am 21+", "Sí, soy mayor de 21")}
                 </button>
                 <button
                   onClick={decline}
@@ -188,8 +188,8 @@ export default function AgeGate() {
 
               <p className="text-xs mt-5" style={{ color: "#9E9EA8" }}>
                 {t(
-                  "By continuing you confirm you are 18+ and agree to our",
-                  "Al continuar, confirmas que tienes 18 años o más y aceptas nuestros",
+                  "By continuing you confirm you are 21+ and agree to our",
+                  "Al continuar, confirmas que tienes 21 años o más y aceptas nuestros",
                 )}{" "}
                 <Link href="/terms" className="transition-opacity hover:opacity-70" style={{ color: "#6B7A8D" }}>
                   {t("Terms of Service", "Términos del servicio")}
@@ -209,7 +209,7 @@ export default function AgeGate() {
                 {t("Access Denied", "Acceso denegado")}
               </h3>
               <p className="text-sm" style={{ color: "#6E6E73" }}>
-                {t("You must be 18 or older to access this site.", "Debes tener 18 años o más para acceder a este sitio.")}
+                {t("You must be 21 or older to access this site.", "Debes tener 21 años o más para acceder a este sitio.")}
                 <br />{t("Redirecting…", "Redirigiendo…")}
               </p>
             </div>

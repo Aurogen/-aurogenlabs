@@ -17,8 +17,8 @@ export default function ResearchBanner() {
         <FlaskConical className="w-3.5 h-3.5 shrink-0" style={{ color: "#6B7A8D" }} />
         <p className="text-xs tracking-widest uppercase font-medium" style={{ color: "#6B7A8D" }}>
           {t(
-            "For Research Use Only · Not for Human Consumption · 18+ Only",
-            "Solo para investigación · No apto para consumo humano · Solo mayores de 18",
+            "For Research Use Only · Not for Human Consumption · 21+ Only",
+            "Solo para investigación · No apto para consumo humano · Solo mayores de 21",
           )}
         </p>
         <AlertTriangle className="w-3.5 h-3.5 text-blue-400/70 shrink-0" />

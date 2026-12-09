@@ -330,8 +330,8 @@ export default function CheckoutPage() {
                 />
                 <p className="text-xs leading-relaxed" style={{ color: "#6E6E73" }}>
                   {t(
-                    "I confirm I am a qualified researcher, that products are for laboratory/research use only, that I am 18+ years old, and that I agree to the",
-                    "Confirmo que soy un investigador calificado, que los productos son solo para uso de laboratorio/investigación, que tengo 18 años o más y que acepto los",
+                    "I confirm I am a qualified researcher, that products are for laboratory/research use only, that I am 21+ years old, and that I agree to the",
+                    "Confirmo que soy un investigador calificado, que los productos son solo para uso de laboratorio/investigación, que tengo 21 años o más y que acepto los",
                   )}{" "}
                   <Link href="/terms" className="underline hover:opacity-70" style={{ color: "#1D1D1F" }}>
                     {t("Terms of Use", "Términos de uso")}

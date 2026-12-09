@@ -67,7 +67,7 @@ export default function DisclaimerPage() {
                   <div className={SECTION}>
                     <h2 className={H2} style={{ color: "#1D1D1F" }}>Age Restriction</h2>
                     <p className={P} style={{ color: "#6E6E73" }}>
-                      All purchasers must be 18 years of age or older and must be qualified research
+                      All purchasers must be 21 years of age or older and must be qualified research
                       professionals, licensed scientists, or otherwise authorized to work with research
                       compounds in their jurisdiction. By purchasing from Aurogen Labs, you confirm
                       that you meet these requirements.
@@ -159,7 +159,7 @@ export default function DisclaimerPage() {
                   <div className={SECTION}>
                     <h2 className={H2} style={{ color: "#1D1D1F" }}>Restricción de edad</h2>
                     <p className={P} style={{ color: "#6E6E73" }}>
-                      Todos los compradores deben tener 18 años de edad o más y deben ser profesionales de
+                      Todos los compradores deben tener 21 años de edad o más y deben ser profesionales de
                       investigación calificados, científicos con licencia o estar autorizados de otro modo para
                       trabajar con compuestos de investigación en su jurisdicción. Al comprar en Aurogen Labs,
                       usted confirma que cumple con estos requisitos.
