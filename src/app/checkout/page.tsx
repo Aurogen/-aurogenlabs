@@ -64,7 +64,7 @@ export default function CheckoutPage() {
 
   // Spanish for the promo messages the server can send back.
   function promoError(msg: string) {
-    if (msg.includes("Enter your email")) return t(msg, "Escribe tu correo para usar el descuento de primera compra");
+    if (msg.includes("Create an account or sign in")) return t(msg, "Crea una cuenta o inicia sesión para usar el descuento de primera compra");
     if (msg.includes("first purchase")) return t(msg, "El descuento de primera compra es solo para tu primer pedido");
     return msg;
   }

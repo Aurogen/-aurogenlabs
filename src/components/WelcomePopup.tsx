@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { X, Copy, Check, Loader2, ShieldCheck, Truck, FileCheck2, ChevronRight, Mail, ArrowRight } from "lucide-react";
+import { X, Copy, Check, ShieldCheck, Truck, FileCheck2, ChevronRight, UserPlus, ArrowRight } from "lucide-react";
+import { useUser } from "@clerk/nextjs";
 import posthog from "posthog-js";
 import Logo from "./Logo";
 import { useLanguage } from "@/context/LanguageContext";
@@ -20,8 +21,8 @@ const INK = "#1D1D1F";
 const MUTED = "#6E6E73";
 const LINE = "rgba(22,38,74,0.14)";
 
-type Step = "ask" | "email" | "code";
-const STEPS: Step[] = ["ask", "email", "code"];
+type Step = "ask" | "account" | "code";
+const STEPS: Step[] = ["ask", "account", "code"];
 
 /**
  * First-visit offer: 10% off the first order. Asks what matters most to the visitor, takes an
@@ -34,9 +35,7 @@ export default function WelcomePopup() {
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false); // drives the enter/exit transition
   const [step, setStep] = useState<Step>("ask");
-  const [email, setEmail] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { isSignedIn } = useUser();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -88,31 +87,8 @@ export default function WelcomePopup() {
 
   function choose(answer: string) {
     try { posthog.capture("welcome_popup_answer", { answer }); } catch {}
-    setStep("email");
-  }
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError(t("Enter a valid email.", "Escribe un correo válido."));
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
-      });
-      if (!res.ok) throw new Error();
-      try { localStorage.setItem(SEEN_KEY, "claimed"); } catch {}
-      setStep("code");
-    } catch {
-      setError(t("Something went wrong. Please try again.", "Algo salió mal. Inténtalo de nuevo."));
-    } finally {
-      setBusy(false);
-    }
+    // The 10% needs an account: signed-in visitors see the code right away.
+    setStep(isSignedIn ? "code" : "account");
   }
 
   async function copy() {
@@ -245,53 +221,41 @@ export default function WelcomePopup() {
             </>
           )}
 
-          {step === "email" && (
-            <form onSubmit={submit}>
+          {step === "account" && (
+            <>
               <p className="text-[14.5px] leading-relaxed mb-5" style={{ color: MUTED }}>
                 {t(
-                  "Enter your email to unlock your code. We'll also send restock notices and lab guides — no spam.",
-                  "Escribe tu correo para ver tu código. También te enviaremos avisos de reposición y guías de laboratorio, sin spam.",
+                  `Create your free account to unlock ${FIRST_ORDER_PCT}% off your first order. It's applied at checkout — and you'll be able to track your orders.`,
+                  `Crea tu cuenta gratis para desbloquear el ${FIRST_ORDER_PCT}% en tu primera compra. Se aplica al pagar, y podrás seguir tus pedidos.`,
                 )}
               </p>
-              <label className="relative block mb-3">
-                <span className="sr-only">Email</span>
-                <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2" style={{ color: MUTED }} />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("you@email.com", "tu@email.com")}
-                  autoComplete="email"
-                  autoFocus
-                  className="w-full h-12 pl-11 pr-4 rounded-xl text-[15px] focus:outline-none transition-colors"
-                  style={{ border: `1px solid ${error ? "#DC2626" : "rgba(0,0,0,0.15)"}`, color: INK }}
-                  onFocus={(e) => { if (!error) e.currentTarget.style.borderColor = NAVY; }}
-                  onBlur={(e) => { if (!error) e.currentTarget.style.borderColor = "rgba(0,0,0,0.15)"; }}
-                />
-              </label>
-              {error && <p className="text-xs mb-3" style={{ color: "#DC2626" }}>{error}</p>}
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full h-12 rounded-xl text-[15px] font-semibold text-white flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60"
+              <Link
+                href="/sign-up?redirect_url=%2Fshop"
+                onClick={() => { try { posthog.capture("welcome_popup_signup_click"); } catch {} close(); }}
+                className="w-full h-12 rounded-xl text-[15px] font-semibold text-white flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
                 style={{ background: NAVY, boxShadow: "0 8px 20px rgba(22,38,74,0.25)" }}
               >
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                {t(`Unlock ${FIRST_ORDER_PCT}% off`, `Desbloquear ${FIRST_ORDER_PCT}% de descuento`)}
-                {!busy && <ArrowRight className="w-4 h-4" />}
-              </button>
-              <button type="button" onClick={close} className="block mx-auto mt-4 text-xs underline underline-offset-2" style={{ color: MUTED }}>
+                <UserPlus className="w-4 h-4" />
+                {t(`Create account & get ${FIRST_ORDER_PCT}% off`, `Crear cuenta y obtener ${FIRST_ORDER_PCT}%`)}
+              </Link>
+              <p className="text-center text-[13px] mt-3" style={{ color: MUTED }}>
+                {t("Already have an account?", "¿Ya tienes cuenta?")}{" "}
+                <Link href="/sign-in?redirect_url=%2Fshop" onClick={close} className="font-semibold underline underline-offset-2" style={{ color: NAVY }}>
+                  {t("Sign in", "Inicia sesión")}
+                </Link>
+              </p>
+              <button type="button" onClick={close} className="block mx-auto mt-3 text-xs underline underline-offset-2" style={{ color: MUTED }}>
                 {t("No thanks", "No, gracias")}
               </button>
-            </form>
+            </>
           )}
 
           {step === "code" && (
             <>
               <p className="text-[14.5px] leading-relaxed mb-5" style={{ color: MUTED }}>
                 {t(
-                  "Apply it at checkout on your first order. One discount per order.",
-                  "Aplícalo al pagar en tu primera compra. Un descuento por pedido.",
+                  "Choose \"First order\" at checkout (or enter the code). One discount per order.",
+                  "Elige \"Primera compra\" al pagar (o escribe el código). Un descuento por pedido.",
                 )}
               </p>
               <button

@@ -18,7 +18,7 @@ export default function PromoHint({ compact = false }: { compact?: boolean }) {
         {t("Discounts", "Descuentos")}
       </p>
       <ul className="mt-1.5 space-y-1 text-[12.5px]" style={{ color: "#3A3A3F" }}>
-        <li>{t(`${FIRST_ORDER_PCT}% off your first order`, `${FIRST_ORDER_PCT}% en tu primera compra`)}</li>
+        <li>{t(`${FIRST_ORDER_PCT}% off your first order (free account)`, `${FIRST_ORDER_PCT}% en tu primera compra (con cuenta gratis)`)}</li>
         <li>{t(`${AFFILIATE_DEFAULT_PCT}% off with an affiliate code`, `${AFFILIATE_DEFAULT_PCT}% con código de afiliado`)}</li>
       </ul>
       <p className="mt-1.5 text-[11.5px]" style={{ color: "#6E6E73" }}>

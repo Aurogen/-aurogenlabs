@@ -35,7 +35,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Prices, stock and the discount are resolved from the database, never from the browser.
-    const priced = await priceOrder(cartItems ?? [], discount_code ?? null, customerEmail, shippingMethod);
+    const buyer = await currentUser();
+    const buyerEmails = (buyer?.emailAddresses ?? []).map((e) => e.emailAddress);
+    const priced = await priceOrder(cartItems ?? [], discount_code ?? null, customerEmail, shippingMethod, {
+      userId,
+      emails: buyerEmails,
+    });
     if (!priced.ok) {
       return NextResponse.json({ error: priced.error }, { status: 400 });
     }
@@ -52,12 +57,11 @@ export async function POST(req: NextRequest) {
     const supabase = getServiceClient();
 
     // Attribution is decided server-side: influencer coupon first, then the link cookie.
-    const buyer = await currentUser();
     const attribution = await resolveAttribution({
       couponCode: discount?.referral ? discount.code : null,
       refCookie: req.cookies.get(REF_COOKIE)?.value ?? null,
       buyerUserId: userId,
-      buyerEmails: (buyer?.emailAddresses ?? []).map((e) => e.emailAddress),
+      buyerEmails,
     });
     // Commission is earned on merchandise, not on shipping.
     const commission_amount = attribution

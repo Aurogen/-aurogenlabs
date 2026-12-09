@@ -22,20 +22,31 @@ export interface DiscountResult {
 /** Order statuses that mean the customer actually bought something. */
 const PAID_STATUSES = ["paid", "processing", "shipped", "delivered"];
 
-async function hasPaidOrder(email: string) {
+/** Signed-in buyer: their account id and its email addresses. */
+export interface Buyer {
+  userId: string;
+  emails: string[];
+}
+
+/** Has this account, or any of its emails, already paid for an order? */
+async function hasPaidOrder(userId: string, emails: string[]) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
+  const q = (v: string) => `"${v.replace(/["\\]/g, "")}"`;
+  const anyOf = [`user_id.eq.${q(userId)}`, ...emails.map((e) => `email.ilike.${q(e.trim())}`)].join(",");
   const { count, error } = await getServiceClient()
     .from("orders")
     .select("id", { count: "exact", head: true })
-    .ilike("email", email.trim())
+    .or(anyOf)
     .in("status", PAID_STATUSES);
   if (error) throw new Error(`Order history lookup failed: ${error.message}`);
   return (count ?? 0) > 0;
 }
 
 export interface DiscountContext {
-  /** Buyer's email: needed for the first-order promo. */
+  /** Email typed at checkout. */
   email?: string | null;
+  /** Signed-in account: the first-order promo needs one. */
+  buyer?: Buyer | null;
   /** Priced cart lines. */
   lines?: { slug: string; goals?: string[] | null; quantity: number; price: number }[];
 }
@@ -54,9 +65,10 @@ export async function evaluateDiscount(
   if (!code) return { valid: false, error: "No code provided" };
 
   if (code === FIRST_ORDER_CODE) {
-    const email = ctx.email?.trim();
-    if (!email) return { valid: false, error: "Enter your email to use the first-order discount" };
-    if (await hasPaidOrder(email)) return { valid: false, error: "The first-order discount is only for your first purchase" };
+    // Tied to the account, not to whatever email is typed: create an account or sign in to use it.
+    if (!ctx.buyer?.userId) return { valid: false, error: "Create an account or sign in to use the first-order discount" };
+    const emails = [...new Set([...ctx.buyer.emails, ctx.email ?? ""].map((e) => e.trim().toLowerCase()).filter(Boolean))];
+    if (await hasPaidOrder(ctx.buyer.userId, emails)) return { valid: false, error: "The first-order discount is only for your first purchase" };
     return {
       valid: true, code, type: "percentage", value: FIRST_ORDER_PCT,
       discount_amount: round2((subtotal * FIRST_ORDER_PCT) / 100), code_id: null, referral: false,
@@ -159,7 +171,8 @@ export async function priceOrder(
   rawItems: { slug?: unknown; quantity?: unknown }[],
   discountCode?: string | null,
   email?: string | null,
-  shippingMethod: ShippingMethod = "standard"
+  shippingMethod: ShippingMethod = "standard",
+  buyer: Buyer | null = null
 ): Promise<
   | {
       ok: true;
@@ -204,7 +217,7 @@ export async function priceOrder(
 
   let discount: DiscountResult | null = null;
   if (discountCode && discountCode.trim()) {
-    const result = await evaluateDiscount(discountCode, subtotal, { email, lines });
+    const result = await evaluateDiscount(discountCode, subtotal, { email, lines, buyer });
     if (!result.valid) return { ok: false, error: `Discount code: ${result.error}` };
     discount = result;
   }
