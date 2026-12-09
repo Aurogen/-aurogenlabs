@@ -89,7 +89,7 @@ export async function createSquareCheckout(o: {
           ? { discounts: [{ name: o.discount.code.slice(0, 255), type: "FIXED_AMOUNT", amount_money: money(o.discount.amount), scope: "ORDER" }] }
           : {}),
         // Square rejects empty metadata values.
-        metadata: { order_id: o.id, ...(o.discount?.codeId ? { discount_code_id: o.discount.codeId } : {}) },
+        metadata: { order_id: o.id, ...(o.discount?.codeId ? { discount_code_id: String(o.discount.codeId) } : {}) },
       },
       checkout_options: {
         redirect_url: o.redirectUrl,
