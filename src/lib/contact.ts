@@ -1,9 +1,9 @@
 /** Business contact details shown on the site (footer, contact page, policies). */
 export const CONTACT = {
   company: "Aurogen Biotech LLC",
-  street: "1380 NW 2nd St",
-  city: "Florida City, FL 33034",
-  phone: "(786) 300-2030",
-  phoneHref: "+17863002030",
+  street: "4200 NW 145th St, Ste 168",
+  city: "Opa-locka, FL 33054-2308",
+  phone: "(302) 612-1406",
+  phoneHref: "+13026121406",
   email: "support@aurogenbio.com",
 };
