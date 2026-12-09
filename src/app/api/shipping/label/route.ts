@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const supabase = getServiceClient();
   const { data: order, error } = await supabase
     .from("orders")
-    .select("id, name, email, address, payment_status, shipping_method, label_url, tracking_number, tracking_url")
+    .select("*")
     .eq("id", orderId)
     .maybeSingle();
   if (error || !order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
@@ -70,6 +70,7 @@ export async function POST(req: Request) {
       id: order.id,
       name: order.name,
       email: order.email,
+      phone: order.phone ?? null,
       to,
       shippingMethod: order.shipping_method === "overnight" ? "overnight" : "standard",
     });

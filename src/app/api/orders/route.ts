@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, clerkClient } from "@clerk/nextjs/server";
 import { getServiceClient } from "@/lib/supabase-server";
 import { sendOrderConfirmation, sendAdminOrderNotification } from "@/lib/email";
 import { resolveAttribution, REF_COOKIE } from "@/lib/affiliates";
@@ -11,10 +11,12 @@ import { takeStock } from "@/lib/stock";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, address, items: cartItems, discount_code, shipping_method } = body as {
+    const { name, email, address, phone, sms_opt_in, items: cartItems, discount_code, shipping_method } = body as {
       name?: string;
       email?: string;
       address?: string;
+      phone?: string;
+      sms_opt_in?: boolean;
       items?: { slug?: unknown; quantity?: unknown }[];
       discount_code?: string | null;
       shipping_method?: string;
@@ -33,6 +35,13 @@ export async function POST(req: NextRequest) {
     if (!customerName || !shippingAddress || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       return NextResponse.json({ error: "Please complete your name, email and shipping address." }, { status: 400 });
     }
+    // US phone: 10 digits (a leading 1 is dropped). Needed by UPS and kept for customer contact.
+    const phoneDigits = clean(phone, 40).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    if (!/^\d{10}$/.test(phoneDigits)) {
+      return NextResponse.json({ error: "Please enter a valid 10-digit phone number." }, { status: 400 });
+    }
+    const customerPhone = `(${phoneDigits.slice(0, 3)}) ${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6)}`;
+    const smsOptIn = sms_opt_in === true;
 
     // Prices, stock and the discount are resolved from the database, never from the browser.
     const buyer = await currentUser();
@@ -90,8 +99,19 @@ export async function POST(req: NextRequest) {
       ...(discount ? { discount_code: discount.code, discount_amount } : {}),
       shipping_amount: shipping,
       shipping_method: shippingMethod,
+      phone: customerPhone,
+      sms_opt_in: smsOptIn,
+      sms_opt_in_at: smsOptIn ? date : null,
     };
     let { error } = await supabase.from("orders").insert(row);
+    // Before the phone migration runs, keep the phone readable on the address line.
+    if (error && /phone|sms_opt_in/.test(error.message)) {
+      delete row.phone;
+      delete row.sms_opt_in;
+      delete row.sms_opt_in_at;
+      row.address = `${shippingAddress} · Tel ${customerPhone}${smsOptIn ? " · SMS OK" : ""}`;
+      ({ error } = await supabase.from("orders").insert(row));
+    }
     // Orders must never fail because a newer migration hasn't been applied yet.
     if (error && /attribution_source|commission_status|shipping_amount|shipping_method/.test(error.message)) {
       delete row.attribution_source;
@@ -104,6 +124,18 @@ export async function POST(req: NextRequest) {
     if (error) {
       console.error("Order insert error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Keep the phone and SMS choice on the customer's account too (prefills the next checkout).
+    // A Clerk hiccup must never block the order.
+    try {
+      const client = await clerkClient();
+      await client.users.updateUserMetadata(userId, {
+        publicMetadata: { phone: customerPhone },
+        privateMetadata: { smsOptIn, ...(smsOptIn ? { smsOptInAt: date } : {}) },
+      });
+    } catch (err) {
+      console.error("Clerk phone save error:", err);
     }
 
     const stripe = getStripe();

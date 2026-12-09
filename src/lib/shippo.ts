@@ -127,6 +127,7 @@ export async function buyUpsLabel(order: {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
   to: StreetAddress;
   shippingMethod: "standard" | "overnight";
 }) {
@@ -142,7 +143,7 @@ export async function buyUpsLabel(order: {
 
   const shipment = await client.shipments.create({
     addressFrom: from as never,
-    addressTo: { name: order.name, email: order.email, country: "US", ...order.to } as never,
+    addressTo: { name: order.name, email: order.email, ...(order.phone ? { phone: order.phone } : {}), country: "US", ...order.to } as never,
     parcels: [defaultParcel() as never],
     metadata: order.id,
     async: false,

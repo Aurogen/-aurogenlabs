@@ -30,15 +30,18 @@ export default function CheckoutPage() {
   const { t } = useLanguage();
   const [edited, setEdited] = useState({
     firstName: "", lastName: "", email: "",
-    address: "", city: "", stateField: "", zip: "",
+    address: "", city: "", stateField: "", zip: "", phone: "",
   });
+  const [smsOptIn, setSmsOptIn] = useState(false);
   // Contact fields default to the signed-in account until the customer types over them.
   const form = {
     ...edited,
     firstName: edited.firstName || user?.firstName || "",
     lastName: edited.lastName || user?.lastName || "",
     email: edited.email || user?.primaryEmailAddress?.emailAddress || "",
+    phone: edited.phone || (typeof user?.publicMetadata?.phone === "string" ? user.publicMetadata.phone : ""),
   };
+  const phoneOk = /^\d{10}$/.test(form.phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""));
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [orderError, setOrderError] = useState("");
@@ -55,7 +58,7 @@ export default function CheckoutPage() {
 
   const filled =
     form.firstName && form.lastName && form.email &&
-    form.address && form.city && form.stateField && form.zip;
+    form.address && form.city && form.stateField && form.zip && phoneOk;
 
   const goodsTotal = Math.max(0, totalPrice - (discountData?.discount_amount ?? 0));
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
@@ -123,6 +126,8 @@ export default function CheckoutPage() {
           name,
           email: form.email,
           address: `${form.address}, ${form.city}, ${form.stateField} ${form.zip}`,
+          phone: form.phone,
+          sms_opt_in: smsOptIn,
           items: state.items.map((item) => ({ slug: item.product.slug, quantity: item.quantity })),
           discount_code: discountData?.code ?? null,
           shipping_method: shippingMethod,
@@ -279,6 +284,35 @@ export default function CheckoutPage() {
                     className={INPUT_CLASS} style={INPUT_STYLE} placeholder="33101"
                   />
                 </div>
+                <div>
+                  <label className={LABEL_CLASS} style={LABEL_STYLE}>{t("Phone", "Teléfono")}</label>
+                  <input
+                    name="tel" type="tel" autoComplete="tel-national" inputMode="tel" maxLength={20}
+                    value={form.phone}
+                    onChange={(e) => set("phone", e.target.value)}
+                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder="(305) 555-0123"
+                    aria-invalid={form.phone !== "" && !phoneOk}
+                  />
+                  <p className="text-[11.5px] mt-1" style={{ color: form.phone !== "" && !phoneOk ? "#DC2626" : "#9E9EA8" }}>
+                    {form.phone !== "" && !phoneOk
+                      ? t("Enter a 10-digit US phone number.", "Escribe un teléfono de EE. UU. de 10 dígitos.")
+                      : t("For UPS delivery updates about your order.", "Para avisos de entrega de UPS sobre tu pedido.")}
+                  </p>
+                </div>
+                <label className="flex items-start gap-3 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={smsOptIn}
+                    onChange={(e) => setSmsOptIn(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 shrink-0 rounded accent-black"
+                  />
+                  <span className="text-xs leading-relaxed" style={{ color: "#6E6E73" }}>
+                    {t(
+                      "Text me offers and news from Aurogen Labs (optional). Message frequency varies; msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.",
+                      "Envíenme ofertas y novedades de Aurogen Labs por SMS (opcional). La frecuencia varía; pueden aplicar cargos de mensajes y datos. Responde STOP para darte de baja. Aceptar no es condición de compra.",
+                    )}
+                  </span>
+                </label>
               </div>
             </div>
 

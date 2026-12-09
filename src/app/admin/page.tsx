@@ -51,6 +51,8 @@ interface Order {
   shipping_method?: string | null;
   payment_status?: string;
   label_url?: string | null;
+  phone?: string | null;
+  sms_opt_in?: boolean | null;
 }
 interface Stats {
   totalOrders: number;
@@ -487,12 +489,14 @@ function OrdersTab({
   });
 
   function exportCSV() {
-    const headers = ["ID", "Date", "Name", "Email", "Address", "Items", "Total", "Status"];
+    const headers = ["ID", "Date", "Name", "Email", "Phone", "SMS opt-in", "Address", "Items", "Total", "Status"];
     const rows = filtered.map((o) => [
       o.id,
       fmt(o.created_at),
       o.name,
       o.email,
+      o.phone ?? "",
+      o.sms_opt_in ? "yes" : "no",
       o.address,
       (o.items ?? []).map((i) => `${i.name} x${i.quantity}`).join(" | "),
       o.total.toFixed(2),
@@ -576,6 +580,16 @@ function OrdersTab({
                     </div>
                     <p className="text-sm mb-0.5" style={{ color: "#1D1D1F" }}>{order.name}</p>
                     <p className="text-xs mb-0.5" style={{ color: "#6E6E73" }}>{order.email}</p>
+                    {order.phone && (
+                      <p className="text-xs mb-0.5 flex items-center gap-2" style={{ color: "#6E6E73" }}>
+                        {order.phone}
+                        {order.sms_opt_in && (
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold" style={{ background: "rgba(27,122,69,0.10)", color: "#1B7A45" }}>
+                            SMS OK
+                          </span>
+                        )}
+                      </p>
+                    )}
                     <p className="text-xs mb-3" style={{ color: "#9E9EA8" }}>{order.address}</p>
                     <div className="space-y-1">
                       {(order.items ?? []).map((item, j) => (
