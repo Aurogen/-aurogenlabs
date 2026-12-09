@@ -66,6 +66,7 @@ export default function CheckoutPage() {
     type: string;
     value: number;
     code_id: string;
+    free_shipping?: boolean;
   } | null>(null);
   const [discountError, setDiscountError] = useState("");
 
@@ -76,7 +77,7 @@ export default function CheckoutPage() {
 
   const goodsTotal = Math.max(0, totalPrice - (discountData?.discount_amount ?? 0));
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
-  const shipping = shippingFor(goodsTotal, shippingMethod);
+  const shipping = discountData?.free_shipping ? 0 : shippingFor(goodsTotal, shippingMethod);
   const finalTotal = goodsTotal + shipping;
 
   // Spanish for the promo messages the server can send back.
@@ -111,6 +112,7 @@ export default function CheckoutPage() {
           type: data.type,
           value: data.value,
           code_id: data.code_id,
+          free_shipping: data.free_shipping === true,
         });
       } else {
         setDiscountError(data.error ? promoError(data.error) : t("Invalid code", "Código inválido"));

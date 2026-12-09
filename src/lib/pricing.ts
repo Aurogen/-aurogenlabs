@@ -17,6 +17,8 @@ export interface DiscountResult {
   discount_amount: number;
   code_id: string | null;
   referral: boolean;
+  /** Store codes can also waive shipping (discount_codes.free_shipping). */
+  free_shipping?: boolean;
 }
 
 /** Order statuses that mean the customer actually bought something. */
@@ -121,6 +123,7 @@ export async function evaluateDiscount(
     discount_amount: round2(discount_amount),
     code_id: data.id,
     referral: false,
+    free_shipping: data.free_shipping === true,
   };
 }
 
@@ -224,7 +227,7 @@ export async function priceOrder(
 
   const goodsTotal = round2(Math.max(0, subtotal - (discount?.discount_amount ?? 0)));
   if (goodsTotal <= 0) return { ok: false, error: "Order total must be greater than zero" };
-  const shipping = shippingFor(goodsTotal, shippingMethod);
+  const shipping = discount?.free_shipping ? 0 : shippingFor(goodsTotal, shippingMethod);
 
   return { ok: true, lines, subtotal, discount, goodsTotal, shipping, total: round2(goodsTotal + shipping) };
 }
