@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { X, Copy, Check, ShieldCheck, Truck, FileCheck2, ChevronRight, UserPlus, ArrowRight } from "lucide-react";
-import { useUser } from "@clerk/nextjs";
+import { X, Copy, Check, ArrowRight } from "lucide-react";
 import posthog from "posthog-js";
 import Logo from "./Logo";
 import { useLanguage } from "@/context/LanguageContext";
@@ -17,25 +16,20 @@ const DELAY_MS = 6000;
 const SKIP_PATHS = ["/admin", "/checkout", "/account", "/sign-in", "/sign-up", "/order", "/dashboard"];
 
 const NAVY = "#16264A";
-const INK = "#1D1D1F";
 const MUTED = "#6E6E73";
-const LINE = "rgba(22,38,74,0.14)";
 
-type Step = "ask" | "account" | "code";
-const STEPS: Step[] = ["ask", "account", "code"];
 
 /**
- * First-visit offer: 10% off the first order. Asks what matters most to the visitor, takes an
- * email (newsletter) and then shows the first-order code. Waits until the age check and the
- * research agreement are done, and stays away from checkout, account and admin pages.
+ * First-visit offer, kept light: tells the visitor about 10% off the first order and shows the
+ * code. Nothing is asked here; the account is created only at checkout, which is where the
+ * discount is redeemed. Shows once, after the age check and research agreement, and never on
+ * checkout, account or admin pages.
  */
 export default function WelcomePopup() {
   const { t } = useLanguage();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false); // drives the enter/exit transition
-  const [step, setStep] = useState<Step>("ask");
-  const { isSignedIn } = useUser();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -85,12 +79,6 @@ export default function WelcomePopup() {
     };
   }, [open]);
 
-  function choose(answer: string) {
-    try { posthog.capture("welcome_popup_answer", { answer }); } catch {}
-    // The 10% needs an account: signed-in visitors see the code right away.
-    setStep(isSignedIn ? "code" : "account");
-  }
-
   async function copy() {
     try {
       await navigator.clipboard.writeText(FIRST_ORDER_CODE);
@@ -100,13 +88,6 @@ export default function WelcomePopup() {
   }
 
   if (!open) return null;
-
-  const options = [
-    { icon: ShieldCheck, label: t("Verified purity", "Pureza verificada"), en: "Verified purity" },
-    { icon: Truck, label: t("Fast fulfillment", "Envío rápido"), en: "Fast fulfillment" },
-    { icon: FileCheck2, label: t("Clear COAs", "COAs claros"), en: "Clear COAs" },
-  ];
-  const stepIndex = STEPS.indexOf(step);
 
   return (
     <div
@@ -165,121 +146,47 @@ export default function WelcomePopup() {
             <Logo height={30} />
           </div>
 
-          {/* progress */}
-          <div className="flex gap-1.5 mb-4 md:mb-5 md:pr-10" aria-hidden="true">
-            {STEPS.map((s, i) => (
-              <span
-                key={s}
-                className="h-1 flex-1 rounded-full transition-colors duration-300"
-                style={{ background: i <= stepIndex ? NAVY : "rgba(22,38,74,0.12)" }}
-              />
-            ))}
-          </div>
-
           <p className="text-[11px] font-semibold tracking-[0.22em] uppercase mb-2" style={{ color: "#6B7A8D" }}>
-            {step === "code" ? t("You're in", "Listo") : t("Welcome offer", "Oferta de bienvenida")}
+            {t("Welcome offer", "Oferta de bienvenida")}
           </p>
           <h2
             id="welcome-title"
-            className="mb-3"
+            className="mb-3 md:pr-8"
             style={{ fontSize: "clamp(28px, 4.2vw, 40px)", lineHeight: 1.05, color: NAVY }}
           >
-            {step === "code"
-              ? t("Here's your code", "Aquí tienes tu código")
-              : t(`Save ${FIRST_ORDER_PCT}% on your first order`, `Ahorra ${FIRST_ORDER_PCT}% en tu primera compra`)}
+            {t(`${FIRST_ORDER_PCT}% off your first order`, `${FIRST_ORDER_PCT}% de descuento en tu primera compra`)}
           </h2>
+          <p className="text-[14.5px] leading-relaxed mb-5" style={{ color: MUTED }}>
+            {t(
+              "Browse freely. When you're ready to buy, create your free account at checkout and choose \"First order\" — the discount is applied automatically.",
+              "Navega con calma. Cuando vayas a comprar, crea tu cuenta gratis al pagar y elige \"Primera compra\": el descuento se aplica solo.",
+            )}
+          </p>
 
-          {step === "ask" && (
-            <>
-              <p className="hidden sm:block text-[14.5px] leading-relaxed mb-5" style={{ color: MUTED }}>
-                {t(
-                  "Third-party tested peptides, fast UPS shipping and real people who answer. Tell us what you care about most.",
-                  "Péptidos con análisis de terceros, envío rápido por UPS y personas reales que responden. Cuéntanos qué te importa más.",
-                )}
-              </p>
-              <p className="font-semibold text-[14.5px] mb-3" style={{ color: INK }}>
-                {t("What matters most in a research supply partner?", "¿Qué es lo más importante en un proveedor de investigación?")}
-              </p>
-              <div className="space-y-2.5">
-                {options.map(({ icon: Icon, label, en }) => (
-                  <button
-                    key={en}
-                    onClick={() => choose(en)}
-                    className="group w-full flex items-center gap-3 px-3.5 py-2.5 md:py-3 rounded-xl text-left transition-all duration-200 hover:-translate-y-px"
-                    style={{ border: `1px solid ${LINE}`, background: "#FFFFFF" }}
-                    onMouseEnter={(e) => { e.currentTarget.style.borderColor = NAVY; e.currentTarget.style.background = "rgba(22,38,74,0.04)"; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.borderColor = LINE; e.currentTarget.style.background = "#FFFFFF"; }}
-                  >
-                    <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: "rgba(22,38,74,0.08)", color: NAVY }}>
-                      <Icon className="w-[18px] h-[18px]" />
-                    </span>
-                    <span className="flex-1 text-[15px] font-semibold" style={{ color: INK }}>{label}</span>
-                    <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" style={{ color: MUTED }} />
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+          <button
+            onClick={copy}
+            className="relative w-full h-14 rounded-xl flex items-center justify-center gap-3 mb-3"
+            style={{ border: `2px dashed ${NAVY}`, color: NAVY, background: "rgba(22,38,74,0.04)" }}
+            aria-label={t("Copy code", "Copiar código")}
+          >
+            <span className="text-[20px] font-bold tracking-[0.18em]">{FIRST_ORDER_CODE}</span>
+            <span className="flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full" style={{ background: copied ? "#1B7A45" : NAVY, color: "#FFFFFF" }}>
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? t("Copied", "Copiado") : t("Copy", "Copiar")}
+            </span>
+          </button>
 
-          {step === "account" && (
-            <>
-              <p className="text-[14.5px] leading-relaxed mb-5" style={{ color: MUTED }}>
-                {t(
-                  `Create your free account to unlock ${FIRST_ORDER_PCT}% off your first order. It's applied at checkout — and you'll be able to track your orders.`,
-                  `Crea tu cuenta gratis para desbloquear el ${FIRST_ORDER_PCT}% en tu primera compra. Se aplica al pagar, y podrás seguir tus pedidos.`,
-                )}
-              </p>
-              <Link
-                href="/sign-up?redirect_url=%2Fshop"
-                onClick={() => { try { posthog.capture("welcome_popup_signup_click"); } catch {} close(); }}
-                className="w-full h-12 rounded-xl text-[15px] font-semibold text-white flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
-                style={{ background: NAVY, boxShadow: "0 8px 20px rgba(22,38,74,0.25)" }}
-              >
-                <UserPlus className="w-4 h-4" />
-                {t(`Create account & get ${FIRST_ORDER_PCT}% off`, `Crear cuenta y obtener ${FIRST_ORDER_PCT}%`)}
-              </Link>
-              <p className="text-center text-[13px] mt-3" style={{ color: MUTED }}>
-                {t("Already have an account?", "¿Ya tienes cuenta?")}{" "}
-                <Link href="/sign-in?redirect_url=%2Fshop" onClick={close} className="font-semibold underline underline-offset-2" style={{ color: NAVY }}>
-                  {t("Sign in", "Inicia sesión")}
-                </Link>
-              </p>
-              <button type="button" onClick={close} className="block mx-auto mt-3 text-xs underline underline-offset-2" style={{ color: MUTED }}>
-                {t("No thanks", "No, gracias")}
-              </button>
-            </>
-          )}
-
-          {step === "code" && (
-            <>
-              <p className="text-[14.5px] leading-relaxed mb-5" style={{ color: MUTED }}>
-                {t(
-                  "Choose \"First order\" at checkout (or enter the code). One discount per order.",
-                  "Elige \"Primera compra\" al pagar (o escribe el código). Un descuento por pedido.",
-                )}
-              </p>
-              <button
-                onClick={copy}
-                className="relative w-full h-16 rounded-xl flex items-center justify-center gap-3 mb-3"
-                style={{ border: `2px dashed ${NAVY}`, color: NAVY, background: "rgba(22,38,74,0.04)" }}
-                aria-label={t("Copy code", "Copiar código")}
-              >
-                <span className="text-[22px] font-bold tracking-[0.18em]">{FIRST_ORDER_CODE}</span>
-                <span className="flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full" style={{ background: copied ? "#1B7A45" : NAVY, color: "#FFFFFF" }}>
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? t("Copied", "Copiado") : t("Copy", "Copiar")}
-                </span>
-              </button>
-              <Link
-                href="/shop"
-                onClick={close}
-                className="w-full h-12 rounded-xl text-[15px] font-semibold text-white flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
-                style={{ background: NAVY, boxShadow: "0 8px 20px rgba(22,38,74,0.25)" }}
-              >
-                {t("Shop now", "Comprar ahora")} <ArrowRight className="w-4 h-4" />
-              </Link>
-            </>
-          )}
+          <Link
+            href="/shop"
+            onClick={() => { try { posthog.capture("welcome_popup_shop_click"); } catch {} close(); }}
+            className="w-full h-12 rounded-xl text-[15px] font-semibold text-white flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
+            style={{ background: NAVY, boxShadow: "0 8px 20px rgba(22,38,74,0.25)" }}
+          >
+            {t("Shop now", "Ver la tienda")} <ArrowRight className="w-4 h-4" />
+          </Link>
+          <button type="button" onClick={close} className="block mx-auto mt-3 text-[13px] underline underline-offset-2" style={{ color: MUTED }}>
+            {t("Keep browsing", "Seguir navegando")}
+          </button>
 
           <div className="mt-auto pt-5 md:pt-6">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-[11.5px]" style={{ color: MUTED }}>
