@@ -92,6 +92,8 @@ export async function fetchProductBySlug(slug: string): Promise<Product | null> 
     .eq("visible", true)
     .single();
 
+  // No row (PGRST116) means hidden or deleted: don't resurrect it from the static catalog.
+  if (error?.code === "PGRST116") return null;
   if (error || !data) return PRODUCTS.find((p) => p.slug === slug) ?? null;
   return mapToProduct(data as DbProduct);
 }

@@ -41,7 +41,7 @@ interface Order {
 const QUICK_ACTIONS = [
   { icon: ShoppingBag, label: "Shop Now", labelEs: "Comprar ahora", desc: "Browse all peptides", descEs: "Ver todos los péptidos", href: "/shop" },
   { icon: BookOpen, label: "Research Center", labelEs: "Centro de investigación", desc: "Guides & resources", descEs: "Guías y recursos", href: "/research" },
-  { icon: FileText, label: "Protocols", labelEs: "Protocolos", desc: "Research protocols", descEs: "Protocolos de investigación", href: "/protocols" },
+  { icon: FileText, label: "Lab Guides", labelEs: "Guías de laboratorio", desc: "Lab handling guides", descEs: "Guías de manejo en laboratorio", href: "/protocols" },
   { icon: Users, label: "Affiliates", labelEs: "Afiliados", desc: "Earn commissions", descEs: "Gana comisiones", href: "/affiliates" },
 ];
 
@@ -591,7 +591,7 @@ function ProfileTab() {
             { label: "Order updates via email", es: "Novedades de pedidos por email", checked: true },
             { label: "Restock notifications", es: "Avisos de reposición", checked: true },
             { label: "New product announcements", es: "Anuncios de nuevos productos", checked: false },
-            { label: "Research protocol updates", es: "Novedades de protocolos de investigación", checked: true },
+            { label: "Lab guide updates", es: "Novedades de guías de laboratorio", checked: true },
           ].map((pref) => (
             <label key={pref.label} className="flex items-center justify-between cursor-pointer group">
               <span className="text-sm" style={{ color: "#1D1D1F" }}>{t(pref.label, pref.es)}</span>

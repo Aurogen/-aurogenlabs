@@ -38,6 +38,7 @@ const LOGO = `
   </div>`;
 const FOOTER = `
   <div style="text-align:center;padding-top:24px;border-top:1px solid rgba(0,0,0,0.07);margin-top:8px;">
+    <p style="color:#9E9EA8;font-size:11px;margin:0 0 6px;">All products sold on this website are intended for research and identification purposes only. These products are not intended for human dosing, injection, or ingestion.</p>
     <p style="color:#9E9EA8;font-size:11px;margin:0;">© 2026 Aurogen Labs · For research use only</p>
   </div>`;
 
@@ -165,7 +166,7 @@ export async function sendNewsletterWelcome(to: string) {
     ${LOGO}
     <h1 style="color:#1D1D1F;font-size:24px;font-weight:800;margin:0 0 12px;">You&apos;re on the list</h1>
     <p style="color:#6E6E73;font-size:15px;line-height:1.6;margin:0 0 28px;">
-      Expect new peptides, research protocols, and exclusive offers — no spam, ever.
+      Expect new peptides, lab guides, and exclusive offers — no spam, ever.
     </p>
     <a href="https://www.aurogenbio.com/shop" style="display:inline-block;background:#0A84FF;color:#ffffff;font-weight:700;font-size:14px;letter-spacing:0.5px;padding:14px 32px;border-radius:100px;text-decoration:none;">Browse Compounds</a>
     <p style="color:#9E9EA8;font-size:11px;margin:28px 0 0;">© 2026 Aurogen Labs · <a href="${unsubUrl}" style="color:#9E9EA8;">Unsubscribe</a></p>

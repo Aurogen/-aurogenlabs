@@ -347,6 +347,9 @@ function LineupCard({
           </p>
         </Link>
 
+        <p className="mt-2 text-[11px] leading-snug" style={{ color: "#8A8A90" }}>
+          {t("All products currently listed on this site are for research purposes only.", "Todos los productos que aparecen en este sitio son solo para fines de investigación.")}
+        </p>
         <div className="mt-auto pt-3 md:pt-4 flex flex-col md:flex-row items-center md:justify-between gap-3 md:gap-0">
           <span className="font-semibold text-[17px]" style={{ color: "#111111" }}>
             ${product.price}

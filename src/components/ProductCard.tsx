@@ -97,7 +97,7 @@ export default function ProductCard({
           </Link>
 
           {options.length > 1 && (
-            <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-1.5" role="radiogroup" aria-label={t(`${current.name} dose`, `Dosis de ${current.name}`)}>
+            <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-1.5" role="radiogroup" aria-label={t(`${current.name} size`, `Tamaño de ${current.name}`)}>
               {options.map((v) => {
                 const active = v.slug === current.slug;
                 return (
@@ -122,7 +122,10 @@ export default function ProductCard({
             </div>
           )}
 
-          <div className="mt-auto pt-3 sm:pt-4 flex flex-col sm:flex-row items-center sm:justify-between gap-2">
+          <p className="mt-3 text-[11px] leading-snug text-center sm:text-left" style={{ color: "#8A8A90" }}>
+            {t("All products currently listed on this site are for research purposes only.", "Todos los productos que aparecen en este sitio son solo para fines de investigación.")}
+          </p>
+          <div className="mt-auto pt-2 sm:pt-3 flex flex-col sm:flex-row items-center sm:justify-between gap-2">
             <div className="flex items-baseline gap-2">
               <span className="font-semibold text-[16px] sm:text-[17px]" style={{ color: "#111111" }}>${current.price}</span>
               {current.originalPrice && (

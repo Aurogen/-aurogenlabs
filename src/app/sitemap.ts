@@ -20,6 +20,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/shipping`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/terms`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/refund`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/chargeback`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/disclaimer`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   let products: Product[] = [];

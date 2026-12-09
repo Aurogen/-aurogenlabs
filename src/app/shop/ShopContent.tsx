@@ -96,7 +96,7 @@ function ShopInner({ initialProducts }: Props) {
       <PageHero
         eyebrow={t("Shop", "Tienda")}
         title={selectedCategory ? categoryLabel(selectedCategory, lang) : t("All Peptides", "Todos los péptidos")}
-        subtitle={t("For laboratory research use only · Not for human consumption", "Solo para investigación de laboratorio · No apto para consumo humano")}
+        subtitle={t("All products currently listed on this site are for research purposes only.", "Todos los productos que aparecen en este sitio son solo para fines de investigación.")}
       />
 
       {/* Category chips — sticky under the header on scroll */}

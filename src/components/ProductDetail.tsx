@@ -185,11 +185,11 @@ export default function ProductDetail({ product, related, variants = [] }: Props
             </h1>
             <div className="mb-4" />
 
-            {/* Dose selector: each dose is its own product page (price, stock and COA per dose) */}
+            {/* Size selector: each size is its own product page (price, stock and COA per size) */}
             {variants.length > 1 && (
               <div className="mb-5">
-                <p className="text-[11px] tracking-wide font-medium mb-2" style={{ color: "#9E9EA8" }}>{t("DOSE", "DOSIS")}</p>
-                <div className="flex flex-wrap justify-center lg:justify-start gap-2" role="radiogroup" aria-label={t("Dose", "Dosis")}>
+                <p className="text-[11px] tracking-wide font-medium mb-2" style={{ color: "#9E9EA8" }}>{t("SIZE", "TAMAÑO")}</p>
+                <div className="flex flex-wrap justify-center lg:justify-start gap-2" role="radiogroup" aria-label={t("Size", "Tamaño")}>
                   {variants.map((v) => {
                     const active = v.slug === product.slug;
                     return (
@@ -270,7 +270,7 @@ export default function ProductDetail({ product, related, variants = [] }: Props
             >
               <p className="text-xs flex items-center gap-2" style={{ color: "#16264A" }}>
                 <span>⚠️</span>
-                <span>{t("For Research Use Only · Not for Human Consumption · Not a drug or supplement", "Solo para uso en investigación · No apto para consumo humano · No es un medicamento ni un suplemento")}</span>
+                <span>{t("All products currently listed on this site are for research purposes only.", "Todos los productos que aparecen en este sitio son solo para fines de investigación.")}</span>
               </p>
             </div>
 

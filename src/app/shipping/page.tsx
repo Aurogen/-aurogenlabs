@@ -85,7 +85,7 @@ export default function ShippingPage() {
         </div>
 
         {/* Returns policy */}
-        <div className="mb-12">
+        <div id="returns" className="mb-12 scroll-mt-24">
           <div className="flex items-center gap-3 mb-5">
             <RotateCcw className="w-5 h-5" style={{ color: "#6B7A8D" }} />
             <h2

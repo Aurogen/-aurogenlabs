@@ -5,7 +5,7 @@ import T from "@/components/T";
 import PageHero from "@/components/PageHero";
 
 export const metadata: Metadata = {
-  title: "Laboratory Protocols",
+  title: "Lab Handling Guides",
   description: "Laboratory handling guides for research peptides: reconstitution, storage and stability, COA interpretation, HPLC verification and concentration calculations. For in-vitro research use only.",
 };
 
@@ -77,7 +77,7 @@ export default function ProtocolsPage() {
     <div className="min-h-screen" style={{ background: "#F5F4F0", color: "#1D1D1F" }}>
       <PageHero
         eyebrow={<T en="Research Library" es="Biblioteca de investigación" />}
-        title={<T en="Laboratory Protocols" es="Protocolos de laboratorio" />}
+        title={<T en="Lab Handling Guides" es="Guías de manejo en laboratorio" />}
         subtitle={
           <T
             en="Handling, storage and analytical guides for in-vitro laboratory work. For research use only."

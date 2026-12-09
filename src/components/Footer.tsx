@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "./Logo";
 import NewsletterForm from "./NewsletterForm";
 import T from "./T";
+import { CONTACT } from "@/lib/contact";
 
 const LINKS = [
   {
@@ -18,7 +19,7 @@ const LINKS = [
     title: "Research",
     title_es: "Investigación",
     links: [
-      { label: "Protocols", label_es: "Protocolos", href: "/protocols" },
+      { label: "Lab Guides", label_es: "Guías de laboratorio", href: "/protocols" },
       { label: "Research Center", label_es: "Centro de investigación", href: "/research" },
       { label: "Reconstitution Guide", label_es: "Guía de reconstitución", href: "/research#reconstitution" },
       { label: "Quality Standards", label_es: "Estándares de calidad", href: "/quality" },
@@ -40,7 +41,9 @@ const LINKS = [
     links: [
       { label: "FAQ", label_es: "Preguntas frecuentes", href: "/faq" },
       { label: "Shipping & Returns", label_es: "Envíos y devoluciones", href: "/shipping" },
+      { label: "Returns", label_es: "Devoluciones", href: "/shipping#returns" },
       { label: "Refund Policy", label_es: "Política de reembolso", href: "/refund" },
+      { label: "Chargeback Policy", label_es: "Política de contracargos", href: "/chargeback" },
       { label: "Privacy Policy", label_es: "Política de privacidad", href: "/privacy" },
       { label: "Terms of Service", label_es: "Términos del servicio", href: "/terms" },
       { label: "Disclaimer", label_es: "Aviso legal", href: "/disclaimer" },
@@ -83,6 +86,12 @@ export default function Footer() {
                 es="Péptidos y reactivos de investigación con un Certificado de Análisis externo para cada lote."
               />
             </p>
+            <address className="not-italic text-gray-400 text-xs leading-relaxed space-y-1">
+              <p>{CONTACT.company}</p>
+              <p>{CONTACT.street}, {CONTACT.city}</p>
+              <p><a href={`tel:${CONTACT.phoneHref}`} className="hover:text-gray-200 transition-colors">{CONTACT.phone}</a></p>
+              <p><a href={`mailto:${CONTACT.email}`} className="hover:text-gray-200 transition-colors">{CONTACT.email}</a></p>
+            </address>
           </div>
 
           {/* Nav columns */}
@@ -105,6 +114,16 @@ export default function Footer() {
         </div>
       </div>
 
+      {/* Research-use disclaimer required by the card processor */}
+      <div className="px-4 pb-6">
+        <p className="max-w-4xl mx-auto text-center text-[12px] leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>
+          <T
+            en="All products sold on this website are intended for research and identification purposes only. These products are not intended for human dosing, injection, or ingestion."
+            es="Todos los productos vendidos en este sitio web están destinados únicamente a fines de investigación e identificación. Estos productos no están destinados a dosificación, inyección ni ingestión en humanos."
+          />
+        </p>
+      </div>
+
       {/* Bottom bar */}
       <div className="py-6 px-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-gray-600 text-center">
@@ -125,6 +144,7 @@ export default function Footer() {
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/shipping" className="hover:text-gray-300 transition-colors"><T en="Shipping" es="Envíos" /></Link>
             <Link href="/refund" className="hover:text-gray-300 transition-colors"><T en="Refund" es="Reembolsos" /></Link>
+            <Link href="/chargeback" className="hover:text-gray-300 transition-colors"><T en="Chargebacks" es="Contracargos" /></Link>
             <Link href="/privacy" className="hover:text-gray-300 transition-colors"><T en="Privacy" es="Privacidad" /></Link>
             <Link href="/terms" className="hover:text-gray-300 transition-colors"><T en="Terms" es="Términos" /></Link>
             <Link href="/disclaimer" className="hover:text-gray-300 transition-colors"><T en="Disclaimer" es="Aviso legal" /></Link>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, MessageSquare, Clock, CheckCircle } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, CheckCircle } from "lucide-react";
+import { CONTACT } from "@/lib/contact";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import PageHero from "@/components/PageHero";
@@ -60,10 +61,11 @@ export default function ContactPage() {
           {/* Info cards */}
           <div className="space-y-4">
             {[
-              { icon: MessageSquare, label: t("General Inquiries", "Consultas generales"), value: t("Use the form to reach our team", "Usa el formulario para contactar a nuestro equipo") },
+              { icon: Mail, label: t("Email", "Correo"), value: CONTACT.email, href: `mailto:${CONTACT.email}` },
+              { icon: Phone, label: t("Phone", "Teléfono"), value: CONTACT.phone, href: `tel:${CONTACT.phoneHref}` },
+              { icon: MapPin, label: t("Address", "Dirección"), value: `${CONTACT.company}, ${CONTACT.street}, ${CONTACT.city}` },
               { icon: Clock, label: t("Response Time", "Tiempo de respuesta"), value: t("Within 1–2 business days", "En 1–2 días hábiles") },
-              { icon: Mail, label: t("Order Support", "Soporte de pedidos"), value: t("Reference your order number", "Indica tu número de pedido") },
-            ].map(({ icon: Icon, label, value }) => (
+            ].map(({ icon: Icon, label, value, href }: { icon: typeof Mail; label: string; value: string; href?: string }) => (
               <div
                 key={label}
                 className="p-5 rounded-2xl"
@@ -78,7 +80,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-sm mb-0.5" style={{ color: "#1D1D1F" }}>{label}</p>
-                    <p className="text-xs leading-relaxed" style={{ color: "#6E6E73" }}>{value}</p>
+                    <p className="text-xs leading-relaxed break-words" style={{ color: "#6E6E73" }}>{href ? <a href={href} className="underline-offset-2 hover:underline">{value}</a> : value}</p>
                   </div>
                 </div>
               </div>

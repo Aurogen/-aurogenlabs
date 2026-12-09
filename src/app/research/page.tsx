@@ -9,16 +9,16 @@ export const metadata: Metadata = {
 };
 
 const RESOURCES = [
-  { icon: FlaskConical, title: "Reconstitution Guides", title_es: "Guías de reconstitución", desc_es: "Instrucciones paso a paso para reconstituir cada péptido liofilizado de nuestro catálogo.", desc: "Step-by-step instructions for reconstituting every lyophilized peptide in our catalog.", href: "#reconstitution" },
+  { icon: FlaskConical, title: "Reconstitution Guides", title_es: "Guías de reconstitución", desc_es: "Pasos generales de laboratorio para preparar soluciones madre a partir de material liofilizado.", desc: "General laboratory steps for preparing stock solutions from lyophilized material.", href: "#reconstitution" },
   { icon: FileCheck, title: "Certificates of Analysis", title_es: "Certificados de análisis", desc_es: "Accede a los CoA de laboratorios externos de cada lote, con pureza, identidad y trazabilidad del lote incluidas.", desc: "Access third-party CoAs for every batch — purity, identity, and lot traceability included.", href: "/quality" },
 ];
 
 const RECON_STEPS = [
-  { step: "1", title: "Gather supplies", title_es: "Reúne los materiales", desc_es: "Agua bacteriostática (agua BAC), jeringa de insulina de 1 mL, aguja de 25–27 G, alcohol isopropílico al 70%.", desc: "Bacteriostatic water (BAC water), 1mL insulin syringe, 25–27g needle, 70% isopropyl alcohol." },
-  { step: "2", title: "Sterilize", title_es: "Esteriliza", desc_es: "Limpia el septo del vial con alcohol. Deja secar de 10 a 15 segundos antes de insertar la aguja.", desc: "Wipe the vial septum with alcohol. Allow to dry 10–15 seconds before inserting the needle." },
-  { step: "3", title: "Add solvent", title_es: "Agrega el solvente", desc_es: "Agrega el agua BAC lentamente por la pared del vial, no directamente sobre el polvo. Usa 1–2 mL por cada vial de 5 mg.", desc: "Add BAC water slowly along the vial wall — not directly onto the powder. Use 1–2 mL per 5 mg vial." },
+  { step: "1", title: "Gather supplies", title_es: "Reúne los materiales", desc_es: "Solvente apropiado para el ensayo, pipetas calibradas, guantes y alcohol isopropílico al 70%.", desc: "Assay-appropriate solvent, calibrated pipettes, gloves and 70% isopropyl alcohol." },
+  { step: "2", title: "Sterilize", title_es: "Esteriliza", desc_es: "Limpia el septo del vial y el área de trabajo con alcohol y deja secar antes de abrir.", desc: "Wipe the vial septum and work area with alcohol and allow to dry before opening." },
+  { step: "3", title: "Add solvent", title_es: "Agrega el solvente", desc_es: "Agrega el solvente lentamente por la pared del vial, no directamente sobre el polvo. El volumen lo define la concentración que requiera tu ensayo.", desc: "Add solvent slowly along the vial wall — not directly onto the powder. Volume is set by the concentration your assay requires." },
   { step: "4", title: "Gentle mixing", title_es: "Mezcla suavemente", desc_es: "Haz rodar el vial suavemente entre los dedos. NO lo agites. Deja que el polvo se disuelva por completo (1–2 minutos).", desc: "Roll the vial gently between your fingers. Do NOT shake. Allow powder to dissolve fully (1–2 minutes)." },
-  { step: "5", title: "Storage", title_es: "Almacenamiento", desc_es: "Refrigera a 2–8 °C. Una vez reconstituido, úsalo dentro de los 30 días. Mantenlo protegido de la luz.", desc: "Refrigerate at 2–8 °C. Once reconstituted, use within 30 days. Keep away from light." },
+  { step: "5", title: "Storage", title_es: "Almacenamiento", desc_es: "Guarda la solución a 2–8 °C, protegida de la luz, y rotúlala con la fecha de preparación.", desc: "Store the solution at 2–8 °C, away from light, and label it with the preparation date." },
 ];
 
 export default function ResearchPage() {
@@ -29,8 +29,8 @@ export default function ResearchPage() {
         title={<T en="Research Center" es="Centro de Investigación" />}
         subtitle={
           <T
-            en="Your scientific hub for peptide research — guides, CoAs, and protocols in one place."
-            es="Tu centro científico para la investigación con péptidos: guías, CoA y protocolos en un solo lugar."
+            en="Your scientific hub for peptide research — guides and CoAs in one place."
+            es="Tu centro científico para la investigación con péptidos: guías y CoA en un solo lugar."
           />
         }
       />
