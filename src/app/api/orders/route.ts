@@ -184,9 +184,11 @@ export async function POST(req: NextRequest) {
         const detail = err instanceof SquareError ? err.detail : (err as Error).message;
         console.error("Square checkout error:", detail);
         await supabase.from("orders").update({ status: "cancelled", payment_status: "failed" }).eq("id", id);
-        const sandbox = process.env.SQUARE_ENVIRONMENT?.trim().toLowerCase() !== "production";
+        // Show Square's reason in sandbox, and while only the SQUARE_TEST_EMAILS testers use Square.
+        const showDetail = process.env.SQUARE_ENVIRONMENT?.trim().toLowerCase() !== "production"
+          || process.env.PAYMENT_PROVIDER?.trim().toLowerCase() !== "square";
         return NextResponse.json(
-          { error: "We couldn't start the card payment. Please try again in a moment.", ...(sandbox ? { detail } : {}) },
+          { error: "We couldn't start the card payment. Please try again in a moment.", ...(showDetail ? { detail } : {}) },
           { status: 502 },
         );
       }
