@@ -12,12 +12,15 @@ import { takeStock } from "@/lib/stock";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, address, phone, sms_opt_in, items: cartItems, discount_code, shipping_method } = body as {
+    const { name, email, address, phone, sms_opt_in, company, research_field, ruo_ack, items: cartItems, discount_code, shipping_method } = body as {
       name?: string;
       email?: string;
       address?: string;
       phone?: string;
       sms_opt_in?: boolean;
+      company?: string;
+      research_field?: string;
+      ruo_ack?: boolean;
       items?: { slug?: unknown; quantity?: unknown }[];
       discount_code?: string | null;
       shipping_method?: string;
@@ -43,6 +46,15 @@ export async function POST(req: NextRequest) {
     }
     const customerPhone = `(${phoneDigits.slice(0, 3)}) ${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6)}`;
     const smsOptIn = sms_opt_in === true;
+    // Research-use requirements from the card processor: company, research field and acknowledgment.
+    const companyName = clean(company, 120);
+    const researchField = clean(research_field, 80);
+    if (!companyName || !researchField) {
+      return NextResponse.json({ error: "Please enter your company or institution and select your research field." }, { status: 400 });
+    }
+    if (ruo_ack !== true) {
+      return NextResponse.json({ error: "Please confirm the products are for research purposes only." }, { status: 400 });
+    }
 
     // Prices, stock and the discount are resolved from the database, never from the browser.
     const buyer = await currentUser();
@@ -103,8 +115,19 @@ export async function POST(req: NextRequest) {
       phone: customerPhone,
       sms_opt_in: smsOptIn,
       sms_opt_in_at: smsOptIn ? date : null,
+      company: companyName,
+      research_field: researchField,
+      ruo_ack_at: date,
     };
     let { error } = await supabase.from("orders").insert(row);
+    // Before the research-use migration runs, keep company and field readable on the address line.
+    if (error && /company|research_field|ruo_ack_at/.test(error.message)) {
+      delete row.company;
+      delete row.research_field;
+      delete row.ruo_ack_at;
+      row.address = `${row.address} · ${companyName} · ${researchField}`;
+      ({ error } = await supabase.from("orders").insert(row));
+    }
     // Before the phone migration runs, keep the phone readable on the address line.
     if (error && /phone|sms_opt_in/.test(error.message)) {
       delete row.phone;

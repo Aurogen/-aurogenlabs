@@ -24,6 +24,17 @@ const LABEL_STYLE = { color: "#9E9EA8" };
 const INPUT_CLASS =
   "w-full px-4 py-3 rounded-xl text-base sm:text-sm focus:outline-none transition-colors focus:border-black/30";
 
+/** Research fields a buyer picks at checkout (required by the card processor). */
+const RESEARCH_FIELDS = [
+  { en: "Molecular Biology", es: "Biología molecular" },
+  { en: "Biochemistry", es: "Bioquímica" },
+  { en: "Peptide Chemistry", es: "Química de péptidos" },
+  { en: "Chemical Biology", es: "Biología química" },
+  { en: "Biotechnology Research", es: "Investigación en biotecnología" },
+  { en: "Academic Research", es: "Investigación académica" },
+  { en: "Other laboratory research", es: "Otra investigación de laboratorio" },
+];
+
 export default function CheckoutPage() {
   const { state, totalPrice, clearCart } = useCart();
   const { user } = useUser();
@@ -31,7 +42,9 @@ export default function CheckoutPage() {
   const [edited, setEdited] = useState({
     firstName: "", lastName: "", email: "",
     address: "", city: "", stateField: "", zip: "", phone: "",
+    company: "", researchField: "",
   });
+  const [ruoAck, setRuoAck] = useState(false);
   const [smsOptIn, setSmsOptIn] = useState(false);
   // Contact fields default to the signed-in account until the customer types over them.
   const form = {
@@ -58,7 +71,8 @@ export default function CheckoutPage() {
 
   const filled =
     form.firstName && form.lastName && form.email &&
-    form.address && form.city && form.stateField && form.zip && phoneOk;
+    form.address && form.city && form.stateField && form.zip && phoneOk &&
+    form.company.trim() && form.researchField && ruoAck;
 
   const goodsTotal = Math.max(0, totalPrice - (discountData?.discount_amount ?? 0));
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
@@ -128,6 +142,9 @@ export default function CheckoutPage() {
           address: `${form.address}, ${form.city}, ${form.stateField} ${form.zip}`,
           phone: form.phone,
           sms_opt_in: smsOptIn,
+          company: form.company,
+          research_field: form.researchField,
+          ruo_ack: ruoAck,
           items: state.items.map((item) => ({ slug: item.product.slug, quantity: item.quantity })),
           discount_code: discountData?.code ?? null,
           shipping_method: shippingMethod,
@@ -231,6 +248,29 @@ export default function CheckoutPage() {
                     className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("john@research.com", "juan@research.com")}
                   />
                 </div>
+                <div>
+                  <label className={LABEL_CLASS} style={LABEL_STYLE}>{t("Company / Institution", "Empresa / Institución")}</label>
+                  <input
+                    name="organization" autoComplete="organization" maxLength={120}
+                    value={form.company}
+                    onChange={(e) => set("company", e.target.value)}
+                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("Company or lab name", "Nombre de la empresa o laboratorio")}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS} style={LABEL_STYLE}>{t("Research field", "Campo de investigación")}</label>
+                  <select
+                    name="researchField"
+                    value={form.researchField}
+                    onChange={(e) => set("researchField", e.target.value)}
+                    className={INPUT_CLASS} style={INPUT_STYLE}
+                  >
+                    <option value="">{t("Select your research field", "Elige tu campo de investigación")}</option>
+                    {RESEARCH_FIELDS.map((f) => (
+                      <option key={f.en} value={f.en}>{t(f.en, f.es)}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -314,6 +354,27 @@ export default function CheckoutPage() {
                   </span>
                 </label>
               </div>
+            </div>
+
+            {/* Research-use acknowledgment (required by the card processor) */}
+            <div
+              className="p-4 rounded-xl"
+              style={{ background: "rgba(22,38,74,0.04)", border: "1px solid rgba(22,38,74,0.15)" }}
+            >
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={ruoAck}
+                  onChange={(e) => setRuoAck(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 shrink-0 rounded accent-black"
+                />
+                <p className="text-xs leading-relaxed" style={{ color: "#6E6E73" }}>
+                  {t(
+                    "I acknowledge that the chemicals I am purchasing shall not be used for human therapeutic purposes and are for research purposes only.",
+                    "Reconozco que los productos químicos que compro no se usarán con fines terapéuticos en humanos y son solo para investigación.",
+                  )}
+                </p>
+              </label>
             </div>
 
             {/* Research agreement */}

@@ -53,6 +53,8 @@ interface Order {
   label_url?: string | null;
   phone?: string | null;
   sms_opt_in?: boolean | null;
+  company?: string | null;
+  research_field?: string | null;
 }
 interface Stats {
   totalOrders: number;
@@ -489,7 +491,7 @@ function OrdersTab({
   });
 
   function exportCSV() {
-    const headers = ["ID", "Date", "Name", "Email", "Phone", "SMS opt-in", "Address", "Items", "Total", "Status"];
+    const headers = ["ID", "Date", "Name", "Email", "Phone", "SMS opt-in", "Company", "Research field", "Address", "Items", "Total", "Status"];
     const rows = filtered.map((o) => [
       o.id,
       fmt(o.created_at),
@@ -497,6 +499,8 @@ function OrdersTab({
       o.email,
       o.phone ?? "",
       o.sms_opt_in ? "yes" : "no",
+      o.company ?? "",
+      o.research_field ?? "",
       o.address,
       (o.items ?? []).map((i) => `${i.name} x${i.quantity}`).join(" | "),
       o.total.toFixed(2),
@@ -580,6 +584,11 @@ function OrdersTab({
                     </div>
                     <p className="text-sm mb-0.5" style={{ color: "#1D1D1F" }}>{order.name}</p>
                     <p className="text-xs mb-0.5" style={{ color: "#6E6E73" }}>{order.email}</p>
+                    {(order.company || order.research_field) && (
+                      <p className="text-xs mb-0.5" style={{ color: "#6E6E73" }}>
+                        {[order.company, order.research_field].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
                     {order.phone && (
                       <p className="text-xs mb-0.5 flex items-center gap-2" style={{ color: "#6E6E73" }}>
                         {order.phone}
