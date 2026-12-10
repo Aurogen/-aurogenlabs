@@ -16,7 +16,8 @@ export async function GET() {
     supabase.from("waitlist").select("email", { count: "exact", head: true }),
   ]);
 
-  const orderRows = orders.data ?? [];
+  // Paid orders later cancelled (refunds, tests) are not sales.
+  const orderRows = (orders.data ?? []).filter((o) => o.status !== "cancelled");
   const totalRevenue = orderRows.reduce((s, o) => s + (o.total ?? 0), 0);
   const processingOrders = orderRows.filter((o) => o.status === "processing").length;
 
