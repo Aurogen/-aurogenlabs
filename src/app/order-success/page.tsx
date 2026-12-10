@@ -21,6 +21,7 @@ interface SavedOrder {
   items: OrderItem[];
   total: number;
   shipping?: number;
+  shippingMethod?: string;
   email: string;
   name: string;
 }
@@ -210,7 +211,9 @@ function OrderSuccessContent() {
           </div>
           <div className="flex-1">
             <p className="text-sm font-semibold" style={{ color: "#1D1D1F" }}>{t("Estimated Delivery", "Entrega estimada")}</p>
-            <p className="text-xs" style={{ color: "#6E6E73" }}>{t("2–5 business days · Ships from US", "2–5 días hábiles · Se envía desde EE.UU.")}</p>
+            <p className="text-xs" style={{ color: "#6E6E73" }}>{order?.shippingMethod === "overnight"
+                ? t("Next business day (UPS Overnight) · Ships from US", "Siguiente día hábil (UPS Overnight) · Se envía desde EE.UU.")
+                : t("2–5 business days · Ships from US", "2–5 días hábiles · Se envía desde EE.UU.")}</p>
           </div>
           {order?.email && (
             <div className="text-right">

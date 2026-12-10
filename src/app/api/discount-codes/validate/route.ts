@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   let buyer: Buyer | null = null;
   if (userId) {
     const user = await currentUser();
-    buyer = { userId, emails: (user?.emailAddresses ?? []).map((e) => e.emailAddress) };
+    buyer = { userId, emails: (user?.emailAddresses ?? []).filter((e) => e.verification?.status === "verified").map((e) => e.emailAddress) };
   }
 
   // Preview only: the order endpoint re-prices the cart and re-checks the code on its own.

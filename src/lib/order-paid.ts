@@ -30,7 +30,7 @@ export async function markOrderPaid(orderId: string, opts: { amountTotal?: numbe
 
   const { id, name, email, address, items, total } = order;
   await recordDiscountUse(opts.discountCodeId || null);
-  await takeStock(Array.isArray(items) ? items : []);
+  await takeStock(Array.isArray(items) ? items : [], id);
 
   const results = await Promise.allSettled([
     sendOrderConfirmation(email, {

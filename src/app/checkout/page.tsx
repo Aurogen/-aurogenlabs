@@ -60,15 +60,19 @@ export default function CheckoutPage() {
   const [orderError, setOrderError] = useState("");
   const [discountInput, setDiscountInput] = useState("");
   const [discountLoading, setDiscountLoading] = useState(false);
-  const [discountData, setDiscountData] = useState<{
+  const [discountRaw, setDiscountData] = useState<{
     code: string;
     discount_amount: number;
     type: string;
     value: number;
     code_id: string;
     free_shipping?: boolean;
+    cartKey: string;
   } | null>(null);
   const [discountError, setDiscountError] = useState("");
+  // A discount is priced for one cart: if the cart changes afterwards, it has to be applied again.
+  const cartKey = state.items.map((i) => `${i.product.slug}:${i.quantity}`).sort().join(",");
+  const discountData = discountRaw && discountRaw.cartKey === cartKey ? discountRaw : null;
 
   const filled =
     form.firstName && form.lastName && form.email &&
@@ -77,7 +81,7 @@ export default function CheckoutPage() {
 
   const goodsTotal = Math.max(0, totalPrice - (discountData?.discount_amount ?? 0));
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
-  const shipping = discountData?.free_shipping ? 0 : shippingFor(goodsTotal, shippingMethod);
+  const shipping = discountData?.free_shipping && shippingMethod === "standard" ? 0 : shippingFor(goodsTotal, shippingMethod);
   const finalTotal = goodsTotal + shipping;
 
   // Spanish for the promo messages the server can send back.
@@ -113,6 +117,7 @@ export default function CheckoutPage() {
           value: data.value,
           code_id: data.code_id,
           free_shipping: data.free_shipping === true,
+          cartKey,
         });
       } else {
         setDiscountError(data.error ? promoError(data.error) : t("Invalid code", "Código inválido"));
@@ -168,6 +173,7 @@ export default function CheckoutPage() {
         items: data.items,
         total: data.total,
         shipping: data.shipping,
+        shippingMethod,
         email: form.email,
         name,
       }));
@@ -427,7 +433,7 @@ export default function CheckoutPage() {
                     id: "standard" as const,
                     title: t("UPS Standard", "UPS Estándar"),
                     note: t(`${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} business days`, `${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} días hábiles`),
-                    price: goodsTotal >= FREE_SHIPPING_MIN ? t("FREE", "GRATIS") : `$${FLAT_SHIPPING.toFixed(2)}`,
+                    price: goodsTotal >= FREE_SHIPPING_MIN || discountData?.free_shipping ? t("FREE", "GRATIS") : `$${FLAT_SHIPPING.toFixed(2)}`,
                   },
                   {
                     id: "overnight" as const,

@@ -281,6 +281,30 @@ export async function sendAdminStockAlert(products: { name: string; concentratio
   });
 }
 
+/* ── Admin: a paid order asked for more units than were left ── */
+export async function sendAdminOversold(
+  orderId: string,
+  products: { name: string; concentration: string; wanted: number; available: number }[],
+) {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail || products.length === 0) return;
+  const rows = products
+    .map((p) => `<tr>
+      <td style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06);color:#1D1D1F;">${esc(p.name)} ${esc(p.concentration)}</td>
+      <td style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06);text-align:right;color:#C0392B;font-weight:700;">ordered ${p.wanted}, had ${Math.max(0, p.available)}</td></tr>`)
+    .join("");
+  const html = `<!DOCTYPE html><html>
+<body style="font-family:sans-serif;background:#F6F6F8;padding:20px;">
+  <div style="max-width:500px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;border:1px solid rgba(0,0,0,0.08);">
+    <h2 style="margin:0 0 8px;color:#C0392B;">Order #${esc(orderId)} is short on stock</h2>
+    <p style="color:#6E6E73;margin:0 0 16px;">This order was paid, but there were not enough units left. Contact the customer, then ship a partial order, wait for restock, or refund it in Square.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">${rows}</table>
+    <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Labs — Internal notification</p>
+  </div>
+</body></html>`;
+  return sendEmail({ from: FROM, to: adminEmail, subject: `Action needed: order #${orderId} is short on stock`, html });
+}
+
 /* ── Admin: new partner application ── */
 export async function sendAdminPartnerApplication(app: {
   name: string;

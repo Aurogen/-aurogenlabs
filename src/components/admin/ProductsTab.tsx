@@ -30,6 +30,8 @@ export default function ProductsTab() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [addingNew, setAddingNew] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  // Stock as it was when the edit form opened: saving other fields must not overwrite sales made since.
+  const [loadedStock, setLoadedStock] = useState<{ stock_count: string; in_stock: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -50,6 +52,7 @@ export default function ProductsTab() {
 
   function openEdit(p: DbProduct) {
     setEditingId(p.id);
+    setLoadedStock({ stock_count: String(p.stock_count ?? 0), in_stock: p.in_stock });
     setAddingNew(false);
     setConfirmDeleteId(null);
     setForm({
@@ -155,10 +158,13 @@ export default function ProductsTab() {
         if (res.ok) { await load(); closeForm(); }
         else alert((await res.json().catch(() => ({}))).error ?? "Could not save the product");
       } else if (editingId) {
+        const patch: Record<string, unknown> = { ...payload };
+        if (loadedStock && form.stock_count === loadedStock.stock_count) delete patch.stock_count;
+        if (loadedStock && form.in_stock === loadedStock.in_stock) delete patch.in_stock;
         const res = await fetch(`/api/admin/products/${editingId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(patch),
         });
         if (res.ok) { await load(); closeForm(); }
         else alert((await res.json().catch(() => ({}))).error ?? "Could not save the product");

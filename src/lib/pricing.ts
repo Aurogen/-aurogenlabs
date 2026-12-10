@@ -236,7 +236,8 @@ export async function priceOrder(
 
   const goodsTotal = round2(Math.max(0, subtotal - (discount?.discount_amount ?? 0)));
   if (goodsTotal <= 0) return { ok: false, error: "Order total must be greater than zero" };
-  const shipping = discount?.free_shipping ? 0 : shippingFor(goodsTotal, shippingMethod);
+  // Free-shipping codes waive standard shipping only; overnight is always charged.
+  const shipping = discount?.free_shipping && shippingMethod === "standard" ? 0 : shippingFor(goodsTotal, shippingMethod);
 
   return { ok: true, lines, subtotal, discount, goodsTotal, shipping, total: round2(goodsTotal + shipping) };
 }

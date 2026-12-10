@@ -73,16 +73,17 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; 
   shipped: { label: "Shipped", color: "#0A84FF", bg: "rgba(10,132,255,0.08)", icon: Truck },
   processing: { label: "Processing", color: "#9A6400", bg: "rgba(234,179,8,0.08)", icon: Clock },
   pending: { label: "Pending", color: "#6E6E73", bg: "rgba(110,110,115,0.10)", icon: AlertCircle },
+  pending_payment: { label: "Awaiting payment", color: "#6E6E73", bg: "rgba(110,110,115,0.10)", icon: AlertCircle },
   cancelled: { label: "Cancelled", color: "#C0392B", bg: "rgba(192,57,43,0.08)", icon: AlertCircle },
 };
 
-const ORDER_STATUSES = ["pending", "processing", "shipped", "delivered", "cancelled"];
+const ORDER_STATUSES = ["pending_payment", "pending", "processing", "shipped", "delivered", "cancelled"];
 
 /** Order list views: what needs doing first. */
 const ORDER_VIEWS = [
   { key: "toship", label: "To ship", match: (o: Order) => o.status === "processing" },
   { key: "shipped", label: "Shipped", match: (o: Order) => o.status === "shipped" || o.status === "delivered" },
-  { key: "unpaid", label: "Unpaid", match: (o: Order) => o.status === "pending" },
+  { key: "unpaid", label: "Unpaid", match: (o: Order) => o.status === "pending" || o.status === "pending_payment" },
   { key: "cancelled", label: "Cancelled", match: (o: Order) => o.status === "cancelled" },
   { key: "all", label: "All", match: () => true },
 ] as const;

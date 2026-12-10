@@ -20,7 +20,8 @@ type CartAction =
   | { type: "CLEAR_CART" }
   | { type: "OPEN_CART" }
   | { type: "CLOSE_CART" }
-  | { type: "LOAD_CART"; items: CartItem[] };
+  | { type: "LOAD_CART"; items: CartItem[] }
+  | { type: "REFRESH_PRODUCTS"; products: Product[] };
 
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -57,6 +58,17 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       return { ...state, isOpen: true };
     case "CLOSE_CART":
       return { ...state, isOpen: false };
+    case "REFRESH_PRODUCTS": {
+      // Prices saved in the browser can be stale; the server always charges the catalog price.
+      const bySlug = new Map(action.products.map((p) => [p.slug, p]));
+      return {
+        ...state,
+        items: state.items.map((i) => {
+          const fresh = bySlug.get(i.product.slug);
+          return fresh ? { ...i, product: { ...i.product, ...fresh } } : i;
+        }),
+      };
+    }
     case "LOAD_CART":
       return { ...state, items: action.items };
     default:
@@ -88,6 +100,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem("aurogen_cart");
       if (saved) {
         dispatch({ type: "LOAD_CART", items: JSON.parse(saved) });
+        fetch("/api/products")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => { if (Array.isArray(d?.products)) dispatch({ type: "REFRESH_PRODUCTS", products: d.products }); })
+          .catch(() => {});
       }
     } catch {
       // ignore

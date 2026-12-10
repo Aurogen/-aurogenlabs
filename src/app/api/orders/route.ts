@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     // Prices, stock and the discount are resolved from the database, never from the browser.
     const buyer = await currentUser();
-    const buyerEmails = (buyer?.emailAddresses ?? []).map((e) => e.emailAddress);
+    const buyerEmails = (buyer?.emailAddresses ?? []).filter((e) => e.verification?.status === "verified").map((e) => e.emailAddress);
     const priced = await priceOrder(cartItems ?? [], discount_code ?? null, customerEmail, shippingMethod, {
       userId,
       emails: buyerEmails,
@@ -276,7 +276,7 @@ export async function POST(req: NextRequest) {
     }
 
     await recordDiscountUse(discount?.code_id ?? null);
-    await takeStock(items);
+    await takeStock(items, id);
 
     // No card processor configured: the order is paid manually, so emails go out now.
     {
