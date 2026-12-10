@@ -570,7 +570,7 @@ export default function CheckoutPage() {
                 <p className="text-sm font-semibold" style={{ color: "#1D1D1F" }}>{t("Secure Payment", "Pago seguro")}</p>
                 <p className="text-xs mt-0.5" style={{ color: "#9E9EA8" }}>
                   {CARD_PAYMENTS
-                    ? t("You'll pay on Stripe's secure page: card, Apple Pay or Google Pay.", "Pagarás en la página segura de Stripe: tarjeta, Apple Pay o Google Pay.")
+                    ? t("You'll pay on a secure checkout page: card, Apple Pay or Google Pay.", "Pagarás en una página de pago segura: tarjeta, Apple Pay o Google Pay.")
                     : t("All transactions are encrypted and processed securely.", "Todas las transacciones están cifradas y se procesan de forma segura.")}
                 </p>
               </div>
