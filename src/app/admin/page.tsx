@@ -73,9 +73,20 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; 
   shipped: { label: "Shipped", color: "#0A84FF", bg: "rgba(10,132,255,0.08)", icon: Truck },
   processing: { label: "Processing", color: "#9A6400", bg: "rgba(234,179,8,0.08)", icon: Clock },
   pending: { label: "Pending", color: "#6E6E73", bg: "rgba(110,110,115,0.10)", icon: AlertCircle },
+  cancelled: { label: "Cancelled", color: "#C0392B", bg: "rgba(192,57,43,0.08)", icon: AlertCircle },
 };
 
-const ORDER_STATUSES = ["pending", "processing", "shipped", "delivered"];
+const ORDER_STATUSES = ["pending", "processing", "shipped", "delivered", "cancelled"];
+
+/** Order list views: what needs doing first. */
+const ORDER_VIEWS = [
+  { key: "toship", label: "To ship", match: (o: Order) => o.status === "processing" },
+  { key: "shipped", label: "Shipped", match: (o: Order) => o.status === "shipped" || o.status === "delivered" },
+  { key: "unpaid", label: "Unpaid", match: (o: Order) => o.status === "pending" },
+  { key: "cancelled", label: "Cancelled", match: (o: Order) => o.status === "cancelled" },
+  { key: "all", label: "All", match: () => true },
+] as const;
+type OrderView = (typeof ORDER_VIEWS)[number]["key"];
 
 function fmt(d?: string) {
   if (!d) return "—";
@@ -90,6 +101,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<"orders" | "newsletter" | "affiliates" | "waitlist" | "products" | "discounts" | "analytics" | "quickbooks">("orders");
   const [stats, setStats] = useState<Stats | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [labelsLive, setLabelsLive] = useState(false);
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,6 +127,7 @@ export default function AdminPage() {
       ]);
       setStats(s);
       setOrders(o.orders ?? []);
+      setLabelsLive(o.labelsLive === true);
       setSubscribers(n.subscribers ?? []);
       setWaitlist(w.entries ?? []);
     } catch (e) {
@@ -256,7 +269,7 @@ export default function AdminPage() {
 
       <div className="max-w-7xl mx-auto px-4 py-6">
         {tab === "orders" && (
-          <OrdersTab orders={orders} onStatusChange={updateOrderStatus} onSaveTracking={saveOrderTracking} onLabelCreated={onLabelCreated} />
+          <OrdersTab orders={orders} labelsLive={labelsLive} onStatusChange={updateOrderStatus} onSaveTracking={saveOrderTracking} onLabelCreated={onLabelCreated} />
         )}
         {tab === "newsletter" && <NewsletterTab subscribers={subscribers} />}
         {tab === "affiliates" && <AffiliatesTab />}
@@ -323,7 +336,7 @@ function TrackingForm({
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-75 disabled:opacity-40"
         style={{ background: saved ? "rgba(27,122,69,0.10)" : "#1D1D1F", color: saved ? "#1B7A45" : "#FFFFFF" }}
       >
-        {saving ? "Saving…" : saved ? <><Check className="w-3 h-3" /> Saved</> : "Save & notify"}
+        {saving ? "Saving…" : saved ? <><Check className="w-3 h-3" /> Saved</> : order.status === "shipped" ? "Update & notify" : <><Truck className="w-3 h-3" /> Mark shipped & notify</>}
       </button>
     </div>
   );
@@ -471,23 +484,27 @@ function LabelPanel({
 
 function OrdersTab({
   orders,
+  labelsLive,
   onStatusChange,
   onSaveTracking,
   onLabelCreated,
 }: {
   orders: Order[];
+  labelsLive: boolean;
   onStatusChange: (id: string, status: string) => void;
   onSaveTracking: (id: string, tracking_number: string, tracking_url: string) => Promise<void>;
   onLabelCreated: (id: string, label: { labelUrl: string; trackingNumber?: string; trackingUrl?: string }) => void;
 }) {
   const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [view, setView] = useState<OrderView>("toship");
+  const [open, setOpen] = useState<string | null>(null);
 
+  const viewMatch = ORDER_VIEWS.find((v) => v.key === view)!.match;
   const filtered = orders.filter((o) => {
-    const q = search.toLowerCase();
-    const matchSearch = !q || o.id.toLowerCase().includes(q) || o.name.toLowerCase().includes(q) || o.email.toLowerCase().includes(q);
-    const matchStatus = filterStatus === "all" || o.status === filterStatus;
-    return matchSearch && matchStatus;
+    const q = search.trim().toLowerCase();
+    // A search looks through every order, whatever view is selected.
+    if (q) return o.id.toLowerCase().includes(q) || o.name.toLowerCase().includes(q) || o.email.toLowerCase().includes(q);
+    return viewMatch(o);
   });
 
   function exportCSV() {
@@ -520,27 +537,48 @@ function OrdersTab({
 
   return (
     <div className="space-y-4">
-      {/* Filters */}
+      {/* Views */}
+      <div className="flex flex-wrap gap-2">
+        {ORDER_VIEWS.map((v) => {
+          const count = orders.filter(v.match).length;
+          const active = view === v.key && !search.trim();
+          const urgent = v.key === "toship" && count > 0;
+          return (
+            <button
+              key={v.key}
+              onClick={() => { setView(v.key); setSearch(""); }}
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors"
+              style={{
+                background: active ? "#1D1D1F" : "#FFFFFF",
+                color: active ? "#FFFFFF" : "#1D1D1F",
+                border: "1px solid rgba(0,0,0,0.12)",
+              }}
+            >
+              {v.label}
+              <span
+                className="min-w-5 px-1.5 py-0.5 rounded-full text-[11px] font-bold"
+                style={{
+                  background: urgent ? "#D97706" : active ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.06)",
+                  color: urgent || active ? "#FFFFFF" : "#6E6E73",
+                }}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search + tools */}
       <div className="flex flex-wrap gap-3">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by order ID, name, or email…"
+          placeholder="Search all orders by ID, name, or email…"
           className="flex-1 min-w-48 px-4 py-2.5 rounded-xl text-sm border focus:outline-none"
           style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" }}
         />
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-4 py-2.5 rounded-xl text-sm border focus:outline-none"
-          style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" }}
-        >
-          <option value="all">All statuses</option>
-          {ORDER_STATUSES.map((s) => (
-            <option key={s} value={s}>{STATUS_CONFIG[s]?.label ?? s}</option>
-          ))}
-        </select>
-        <TestLabelButton />
+        {!labelsLive && <TestLabelButton />}
         <button
           onClick={exportCSV}
           disabled={filtered.length === 0}
@@ -553,89 +591,120 @@ function OrdersTab({
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState label="No orders found" />
+        <EmptyState label={view === "toship" && !search.trim() ? "Nothing to ship right now" : "No orders found"} />
       ) : (
-        <div className="space-y-3">
-          {filtered.map((order) => {
+        <div className="rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.08)" }}>
+          {filtered.map((order, idx) => {
             const sc = STATUS_CONFIG[order.status] ?? STATUS_CONFIG.pending;
             const Icon = sc.icon;
+            const isOpen = open === order.id;
+            const units = (order.items ?? []).reduce((n, i) => n + i.quantity, 0);
             return (
-              <div
-                key={order.id}
-                className="p-5 rounded-2xl"
-                style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.08)" }}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="font-bold" style={{ color: "#1D1D1F" }}>{order.id}</span>
-                      <span
-                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold"
-                        style={{ background: sc.bg, color: sc.color }}
-                      >
-                        <Icon className="w-3 h-3" />
-                        {sc.label}
+              <div key={order.id} style={{ borderTop: idx ? "1px solid rgba(0,0,0,0.06)" : "none" }}>
+                {/* Summary row */}
+                <button
+                  onClick={() => setOpen(isOpen ? null : order.id)}
+                  className="w-full grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto_auto_auto] items-center gap-x-4 gap-y-1 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-black/[0.02]"
+                  aria-expanded={isOpen}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="font-semibold text-sm truncate" style={{ color: "#1D1D1F" }}>{order.id}</span>
+                    {order.shipping_method === "overnight" && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style={{ background: "#FFF1E0", color: "#B45309" }}>
+                        OVERNIGHT
                       </span>
-                      {order.shipping_method === "overnight" && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "#FFF1E0", color: "#B45309" }}>
-                          UPS OVERNIGHT
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm mb-0.5" style={{ color: "#1D1D1F" }}>{order.name}</p>
-                    <p className="text-xs mb-0.5" style={{ color: "#6E6E73" }}>{order.email}</p>
-                    {(order.company || order.research_field) && (
-                      <p className="text-xs mb-0.5" style={{ color: "#6E6E73" }}>
-                        {[order.company, order.research_field].filter(Boolean).join(" · ")}
-                      </p>
                     )}
-                    {order.phone && (
-                      <p className="text-xs mb-0.5 flex items-center gap-2" style={{ color: "#6E6E73" }}>
-                        {order.phone}
-                        {order.sms_opt_in && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold" style={{ background: "rgba(27,122,69,0.10)", color: "#1B7A45" }}>
-                            SMS OK
-                          </span>
-                        )}
-                      </p>
-                    )}
-                    <p className="text-xs mb-3" style={{ color: "#9E9EA8" }}>{order.address}</p>
-                    <div className="space-y-1">
-                      {(order.items ?? []).map((item, j) => (
-                        <div key={j} className="flex items-center gap-2 text-xs" style={{ color: "#6E6E73" }}>
-                          <FlaskConical className="w-3 h-3 shrink-0" style={{ color: "#6B7A8D" }} />
-                          {item.name}{item.concentration ? ` ${item.concentration}` : ""} ×{item.quantity}
-                          <span className="ml-auto" style={{ color: "#1D1D1F" }}>
-                            ${(item.price * item.quantity).toFixed(2)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  </span>
+                  <span className="hidden sm:block min-w-0 text-sm truncate" style={{ color: "#1D1D1F" }}>
+                    {order.name}
+                    <span className="ml-2 text-xs" style={{ color: "#9E9EA8" }}>{units} {units === 1 ? "item" : "items"}</span>
+                  </span>
+                  <span
+                    className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold justify-self-start"
+                    style={{ background: sc.bg, color: sc.color }}
+                  >
+                    <Icon className="w-3 h-3" />
+                    {sc.label}
+                  </span>
+                  <span className="hidden sm:block text-xs text-right w-24" style={{ color: "#9E9EA8" }}>{fmt(order.created_at)}</span>
+                  <span className="flex items-center gap-2 justify-self-end">
+                    <span className="font-bold text-sm" style={{ color: order.status === "cancelled" ? "#9E9EA8" : "#1B7A45" }}>
+                      ${order.total.toFixed(2)}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} style={{ color: "#9E9EA8" }} />
+                  </span>
+                  {/* Mobile second line */}
+                  <span className="sm:hidden col-span-2 flex items-center gap-2 text-xs" style={{ color: "#6E6E73" }}>
+                    <span className="px-2 py-0.5 rounded-full font-semibold" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
+                    <span className="truncate">{order.name}</span>
+                    <span className="ml-auto shrink-0">{fmt(order.created_at)}</span>
+                  </span>
+                </button>
 
-                  <div className="flex flex-col items-end gap-3 shrink-0">
-                    <div className="text-right">
-                      <p className="font-bold text-xl" style={{ color: "#1B7A45" }}>${order.total.toFixed(2)}</p>
-                      <p className="text-xs" style={{ color: "#9E9EA8" }}>{fmt(order.created_at)}</p>
+                {/* Detail */}
+                {isOpen && (
+                  <div className="px-4 sm:px-5 pb-5 pt-1" style={{ background: "rgba(0,0,0,0.015)" }}>
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm mb-0.5" style={{ color: "#1D1D1F" }}>{order.name}</p>
+                        <p className="text-xs mb-0.5" style={{ color: "#6E6E73" }}>{order.email}</p>
+                        {(order.company || order.research_field) && (
+                          <p className="text-xs mb-0.5" style={{ color: "#6E6E73" }}>
+                            {[order.company, order.research_field].filter(Boolean).join(" · ")}
+                          </p>
+                        )}
+                        {order.phone && (
+                          <p className="text-xs mb-0.5 flex items-center gap-2" style={{ color: "#6E6E73" }}>
+                            {order.phone}
+                            {order.sms_opt_in && (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold" style={{ background: "rgba(27,122,69,0.10)", color: "#1B7A45" }}>
+                                SMS OK
+                              </span>
+                            )}
+                          </p>
+                        )}
+                        <p className="text-xs mb-3" style={{ color: "#1D1D1F" }}>
+                          <span style={{ color: "#9E9EA8" }}>Ship to: </span>{order.address}
+                        </p>
+                        <div className="space-y-1 max-w-xl">
+                          {(order.items ?? []).map((item, j) => (
+                            <div key={j} className="flex items-center gap-2 text-xs" style={{ color: "#6E6E73" }}>
+                              <FlaskConical className="w-3 h-3 shrink-0" style={{ color: "#6B7A8D" }} />
+                              {item.name}{item.concentration ? ` ${item.concentration}` : ""} ×{item.quantity}
+                              <span className="ml-auto" style={{ color: "#1D1D1F" }}>
+                                ${(item.price * item.quantity).toFixed(2)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-end gap-2 shrink-0">
+                        <p className="text-xs" style={{ color: "#9E9EA8" }}>Status</p>
+                        <div className="relative">
+                          <select
+                            value={order.status}
+                            onChange={(e) => onStatusChange(order.id, e.target.value)}
+                            className="appearance-none pl-3 pr-7 py-1.5 rounded-lg text-xs font-medium border focus:outline-none"
+                            style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" }}
+                          >
+                            {ORDER_STATUSES.map((s) => (
+                              <option key={s} value={s}>{STATUS_CONFIG[s]?.label ?? s}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "#6E6E73" }} />
+                        </div>
+                      </div>
                     </div>
-                    <div className="relative">
-                      <select
-                        value={order.status}
-                        onChange={(e) => onStatusChange(order.id, e.target.value)}
-                        className="appearance-none pl-3 pr-7 py-1.5 rounded-lg text-xs font-medium border focus:outline-none"
-                        style={{ background: "#F6F6F8", border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" }}
-                      >
-                        {ORDER_STATUSES.map((s) => (
-                          <option key={s} value={s}>{STATUS_CONFIG[s]?.label ?? s}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "#6E6E73" }} />
-                    </div>
+
+                    {/* Shipping: one-click label with a live Shippo key, otherwise enter the tracking number by hand. */}
+                    {labelsLive && order.payment_status === "paid" && order.status !== "cancelled" && (
+                      <LabelPanel order={order} onCreated={onLabelCreated} />
+                    )}
+                    {(order.status === "processing" || order.status === "shipped") && !order.label_url && (
+                      <TrackingForm order={order} onSave={onSaveTracking} />
+                    )}
                   </div>
-                </div>
-                {order.payment_status === "paid" && <LabelPanel order={order} onCreated={onLabelCreated} />}
-                {order.status === "shipped" && !order.label_url && (
-                  <TrackingForm order={order} onSave={onSaveTracking} />
                 )}
               </div>
             );

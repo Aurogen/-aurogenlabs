@@ -18,7 +18,9 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ orders: data ?? [] });
+  // Only a live Shippo key buys real labels; with a test key the admin hides the label button.
+  const labelsLive = process.env.SHIPPO_API_KEY?.trim().startsWith("shippo_live_") ?? false;
+  return NextResponse.json({ orders: data ?? [], labelsLive });
 }
 
 export async function PATCH(req: NextRequest) {
