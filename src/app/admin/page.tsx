@@ -391,6 +391,9 @@ function LabelPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [fix, setFix] = useState<ShipTo | null>(null);
+  const [weight, setWeight] = useState("1");
+  const weightLb = Number(weight);
+  const weightOk = weightLb > 0 && weightLb <= 150;
   const service = order.shipping_method === "overnight" ? "UPS Next Day Air" : "UPS Ground";
 
   async function create(address?: ShipTo) {
@@ -400,7 +403,7 @@ function LabelPanel({
       const res = await fetch("/api/shipping/label", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order.id, ...(address ? { address } : {}) }),
+        body: JSON.stringify({ orderId: order.id, weightLb, ...(address ? { address } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -453,16 +456,32 @@ function LabelPanel({
   return (
     <div className="mt-3 p-3 rounded-xl space-y-2" style={box}>
       <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-1.5 text-xs" style={{ color: "#6E6E73" }}>
+          Weight
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0.1"
+            max="150"
+            step="0.1"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+            className={`${input} w-16`}
+            style={inputStyle}
+            aria-label="Package weight in pounds"
+          />
+          lb
+        </label>
         <button
           onClick={() => create(fix ?? undefined)}
-          disabled={busy}
+          disabled={busy || !weightOk}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-75 disabled:opacity-40"
           style={{ background: "#1D1D1F", color: "#FFFFFF" }}
         >
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Truck className="w-3.5 h-3.5" />}
           {busy ? "Creating label…" : `Create UPS label · ${service.replace("UPS ", "")}`}
         </button>
-        <span className="text-xs" style={{ color: "#6E6E73" }}>Buys the label, emails tracking to the customer and marks the order shipped.</span>
+        <span className="text-xs" style={{ color: "#6E6E73" }}>Weigh the packed box first. Buys the label, emails tracking to the customer and marks the order shipped.</span>
       </div>
       {error && <p className="text-xs" style={{ color: "#DC2626" }}>{error}</p>}
       {fix && (

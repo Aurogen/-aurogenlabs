@@ -20,6 +20,11 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const orderId = clean(body.orderId, 64);
   if (!orderId) return NextResponse.json({ error: "orderId required" }, { status: 400 });
+  // Real package weight entered by the admin (UPS bills the difference if it is declared too low).
+  const weightLb = Number(body.weightLb);
+  if (body.weightLb != null && !(weightLb > 0 && weightLb <= 150)) {
+    return NextResponse.json({ error: "Enter the package weight in pounds (0.1–150)." }, { status: 400 });
+  }
 
   const supabase = getServiceClient();
   const { data: order, error } = await supabase
@@ -73,6 +78,7 @@ export async function POST(req: Request) {
       phone: order.phone ?? null,
       to,
       shippingMethod: order.shipping_method === "overnight" ? "overnight" : "standard",
+      weightLb: body.weightLb != null ? Math.round(weightLb * 100) / 100 : null,
     });
 
     const { error: saveError } = await supabase

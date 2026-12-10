@@ -130,6 +130,8 @@ export async function buyUpsLabel(order: {
   phone?: string | null;
   to: StreetAddress;
   shippingMethod: "standard" | "overnight";
+  /** Weighed package in pounds; falls back to the default parcel weight. */
+  weightLb?: number | null;
 }) {
   const from = fromAddress();
   if (!from.street1 || !from.city || !from.state || !from.zip || !from.phone) {
@@ -144,7 +146,7 @@ export async function buyUpsLabel(order: {
   const shipment = await client.shipments.create({
     addressFrom: from as never,
     addressTo: { name: order.name, email: order.email, ...(order.phone ? { phone: order.phone } : {}), country: "US", ...order.to } as never,
-    parcels: [defaultParcel() as never],
+    parcels: [{ ...defaultParcel(), ...(order.weightLb ? { weight: String(order.weightLb) } : {}) } as never],
     metadata: order.id,
     async: false,
   });
