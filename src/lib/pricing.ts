@@ -101,6 +101,15 @@ export async function evaluateDiscount(
     };
   }
 
+  // Private codes (allowed_emails set) only work for those signed-in accounts; others see it as invalid.
+  const allowed: string[] = Array.isArray(data.allowed_emails)
+    ? data.allowed_emails.map((e: string) => String(e).trim().toLowerCase()).filter(Boolean)
+    : [];
+  if (allowed.length) {
+    const mine = (ctx.buyer?.emails ?? []).map((e) => e.trim().toLowerCase());
+    if (!mine.some((e) => allowed.includes(e))) return { valid: false, error: "Invalid or expired code" };
+  }
+
   if (data.expires_at && new Date(data.expires_at) < new Date()) {
     return { valid: false, error: "This code has expired" };
   }
