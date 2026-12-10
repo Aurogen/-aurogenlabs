@@ -9,7 +9,7 @@ import Logo from "./Logo";
 import SearchModal from "./SearchModal";
 import { useLanguage } from "@/context/LanguageContext";
 import { CATEGORIES } from "@/data/products";
-import { useUser, UserButton, SignInButton } from "@clerk/nextjs";
+import { useUser, useClerk, SignInButton } from "@clerk/nextjs";
 
 const INK = "#111111";
 const MUTED = "#3A3A3F";
@@ -18,7 +18,8 @@ const LINE = "rgba(0,0,0,0.09)";
 export default function Navbar() {
   const { totalItems, openCart } = useCart();
   const { lang, setLang, t } = useLanguage();
-  const { isSignedIn } = useUser();
+  const { isSignedIn, user } = useUser();
+  const { signOut, openUserProfile } = useClerk();
   const pathname = usePathname();
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -188,8 +189,27 @@ export default function Navbar() {
                           {l.label}
                         </Link>
                       ))}
-                      <div className="px-4 pt-2 mt-1" style={{ borderTop: `1px solid ${LINE}` }}>
-                        <UserButton />
+                      {/* Plain items instead of Clerk's UserButton: its popover closed together with this hover menu. */}
+                      <div className="pt-1 mt-1" style={{ borderTop: `1px solid ${LINE}` }}>
+                        {user?.primaryEmailAddress && (
+                          <p className="px-4 pt-2 pb-1 text-[12px] truncate" style={{ color: MUTED }}>
+                            {user.primaryEmailAddress.emailAddress}
+                          </p>
+                        )}
+                        <button
+                          onClick={() => { setMenu(null); openUserProfile(); }}
+                          className="block w-full text-left px-4 py-2.5 text-[14px] transition-colors hover:bg-black/[0.03]"
+                          style={{ color: INK }}
+                        >
+                          {t("Manage account", "Administrar cuenta")}
+                        </button>
+                        <button
+                          onClick={() => { setMenu(null); signOut({ redirectUrl: "/" }); }}
+                          className="block w-full text-left px-4 py-2.5 text-[14px] transition-colors hover:bg-black/[0.03]"
+                          style={{ color: INK }}
+                        >
+                          {t("Sign out", "Cerrar sesión")}
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -275,17 +295,26 @@ export default function Navbar() {
 
               <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${LINE}` }}>
                 {isSignedIn ? (
-                  accountLinks.map((l) => (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="block py-3 text-[15px]"
+                  <>
+                    {accountLinks.map((l) => (
+                      <Link
+                        key={l.href}
+                        href={l.href}
+                        onClick={() => setMobileOpen(false)}
+                        className="block py-3 text-[15px]"
+                        style={{ color: INK }}
+                      >
+                        {l.label}
+                      </Link>
+                    ))}
+                    <button
+                      onClick={() => { setMobileOpen(false); signOut({ redirectUrl: "/" }); }}
+                      className="block w-full text-left py-3 text-[15px]"
                       style={{ color: INK }}
                     >
-                      {l.label}
-                    </Link>
-                  ))
+                      {t("Sign out", "Cerrar sesión")}
+                    </button>
+                  </>
                 ) : (
                   <SignInButton mode="redirect">
                     <button className="block py-3 text-[15px]" style={{ color: INK }} onClick={() => setMobileOpen(false)}>
