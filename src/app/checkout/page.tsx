@@ -79,6 +79,22 @@ export default function CheckoutPage() {
     form.address && form.city && form.stateField && form.zip && phoneOk &&
     form.company.trim() && form.researchField && ruoAck;
 
+  // Tell the buyer exactly what still blocks the pay button.
+  const missing = [
+    !form.firstName && t("first name", "nombre"),
+    !form.lastName && t("last name", "apellido"),
+    !form.email && t("email", "correo"),
+    !phoneOk && t("phone (10-digit US number)", "teléfono (10 dígitos de EE. UU.)"),
+    !form.address && t("address", "dirección"),
+    !form.city && t("city", "ciudad"),
+    !form.stateField && t("state", "estado"),
+    !form.zip && t("ZIP code", "código postal"),
+    !form.company.trim() && t("company name", "nombre de la empresa"),
+    !form.researchField && t("research field", "campo de investigación"),
+    !ruoAck && t("research-use acknowledgment checkbox", "casilla de uso en investigación"),
+    !agreed && t("terms checkbox", "casilla de términos"),
+  ].filter(Boolean) as string[];
+
   const goodsTotal = Math.max(0, totalPrice - (discountData?.discount_amount ?? 0));
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard");
   const shipping = discountData?.free_shipping && shippingMethod === "standard" ? 0 : shippingFor(goodsTotal, shippingMethod);
@@ -611,6 +627,12 @@ export default function CheckoutPage() {
                 : CARD_PAYMENTS ? t("Continue to Payment", "Continuar al pago") : t("Place Order", "Realizar pedido")}
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
+
+            {missing.length > 0 && state.items.length > 0 && !loading && (
+              <p className="text-center text-xs" style={{ color: "#B45309" }}>
+                {t("To continue, complete: ", "Para continuar, completa: ")}{missing.join(", ")}
+              </p>
+            )}
 
             <p className="text-center text-xs" style={{ color: "#C0C0C5" }}>
               🔒 {t("SSL encrypted · Secure processing", "Cifrado SSL · Procesamiento seguro")}
