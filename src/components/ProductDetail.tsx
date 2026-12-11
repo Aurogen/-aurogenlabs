@@ -16,6 +16,7 @@ import ProductCard from "./ProductCard";
 import { useLanguage } from "@/context/LanguageContext";
 import { categoryLabel, productLongDescription, purityLabel, sizeLabel, storageLabel } from "@/data/products-es";
 import PromoHint from "@/components/PromoHint";
+import { FREE_SHIPPING_MIN, FLAT_SHIPPING, OVERNIGHT_SHIPPING, DELIVERY_DAYS, SAME_DAY_CUTOFF } from "@/lib/shipping";
 
 type Tab = "desc" | "specs" | "faq";
 
@@ -51,6 +52,7 @@ export default function ProductDetail({ product, related, variants = [] }: Props
   const [showNotify, setShowNotify] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("desc");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [openInfo, setOpenInfo] = useState<string | null>(null);
 
   const buyRef = useRef<HTMLDivElement>(null);
   const [showStickyBuy, setShowStickyBuy] = useState(false);
@@ -346,6 +348,70 @@ export default function ProductDetail({ product, related, variants = [] }: Props
                 {t("COA Coming Soon", "COA disponible pronto")}
               </button>
             )}
+
+            {/* Quick info under the buy box: collapsible description, shipping and storage. */}
+            <div className="rounded-2xl overflow-hidden mb-6" style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.08)" }}>
+              {[
+                {
+                  id: "desc",
+                  title: t("Description", "Descripción"),
+                  body: <p>{productLongDescription(product, lang)}</p>,
+                },
+                {
+                  id: "ship",
+                  title: t("Shipping Information", "Información de envío"),
+                  body: (
+                    <ul className="space-y-1.5 list-disc pl-4">
+                      <li>{t(`All orders ship by UPS from our US facility.`, `Todos los pedidos se envían por UPS desde nuestras instalaciones en EE. UU.`)}</li>
+                      <li>{t(`Orders placed before ${SAME_DAY_CUTOFF} ship the same business day.`, `Los pedidos hechos antes de las ${SAME_DAY_CUTOFF} se envían el mismo día hábil.`)}</li>
+                      <li>{t(`UPS Ground: ${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} business days, $${FLAT_SHIPPING}. Free on orders of $${FREE_SHIPPING_MIN} or more.`, `UPS Ground: ${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} días hábiles, $${FLAT_SHIPPING}. Gratis en pedidos de $${FREE_SHIPPING_MIN} o más.`)}</li>
+                      <li>{t(`UPS Overnight: next business day, $${OVERNIGHT_SHIPPING}.`, `UPS Overnight: siguiente día hábil, $${OVERNIGHT_SHIPPING}.`)}</li>
+                      <li>{t("You receive a tracking number by email when your order ships.", "Recibes el número de rastreo por correo cuando se envía tu pedido.")}</li>
+                      <li>
+                        <Link href="/shipping" className="underline">{t("Shipping & returns policy", "Política de envíos y devoluciones")}</Link>
+                      </li>
+                    </ul>
+                  ),
+                },
+                {
+                  id: "storage",
+                  title: t("Storage", "Almacenamiento"),
+                  body: (
+                    <ul className="space-y-1.5 list-disc pl-4">
+                      <li>{storageLabel(product.storage, lang)}</li>
+                      <li>{t("Keep vials protected from light and moisture.", "Mantén los viales protegidos de la luz y la humedad.")}</li>
+                      <li>{t("Once reconstituted, keep refrigerated at 2–8 °C and label with the preparation date.", "Una vez reconstituido, mantenlo refrigerado a 2–8 °C y rotúlalo con la fecha de preparación.")}</li>
+                    </ul>
+                  ),
+                },
+              ].map((item, i) => {
+                const open = openInfo === item.id;
+                return (
+                  <div key={item.id} style={{ borderTop: i ? "1px solid rgba(0,0,0,0.08)" : "none" }}>
+                    <button
+                      onClick={() => setOpenInfo(open ? null : item.id)}
+                      aria-expanded={open}
+                      className="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-medium"
+                      style={{ color: "#1D1D1F" }}
+                    >
+                      {item.title}
+                      <span className="text-lg leading-none" style={{ color: "#9E9EA8" }}>{open ? "−" : "+"}</span>
+                    </button>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateRows: open ? "1fr" : "0fr",
+                        transition: "grid-template-rows 250ms cubic-bezier(0.23, 1, 0.32, 1)",
+                      }}
+                    >
+                      <div style={{ overflow: "hidden", minHeight: 0 }}>
+                        <div className="px-5 pb-4 text-sm leading-relaxed text-left" style={{ color: "#6E6E73" }}>{item.body}</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </motion.div>
         </div>
 
