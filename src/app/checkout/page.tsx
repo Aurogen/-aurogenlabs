@@ -36,7 +36,7 @@ const INPUT_STYLE = {
 const LABEL_CLASS = "block text-xs font-semibold tracking-[0.08em] uppercase mb-1.5";
 const LABEL_STYLE = { color: "#9E9EA8" };
 const INPUT_CLASS =
-  "w-full px-4 py-3 rounded-xl text-base sm:text-sm focus:outline-none transition-colors focus:border-black/30";
+  "w-full px-4 py-3 rounded-xl text-base sm:text-sm focus:outline-none transition-colors focus:border-black/30 placeholder:text-[#B5B5BA]";
 
 /** Research fields a buyer picks at checkout (required by the card processor). */
 const RESEARCH_FIELDS = [
@@ -263,7 +263,7 @@ export default function CheckoutPage() {
                     name="firstName" autoComplete="given-name"
                       value={form.firstName}
                       onChange={(e) => set("firstName", e.target.value)}
-                      className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("John", "Juan")}
+                      className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("First name", "Nombre")}
                     />
                   </div>
                   <div>
@@ -272,7 +272,7 @@ export default function CheckoutPage() {
                     name="lastName" autoComplete="family-name"
                       value={form.lastName}
                       onChange={(e) => set("lastName", e.target.value)}
-                      className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("Smith", "Pérez")}
+                      className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("Last name", "Apellido")}
                     />
                   </div>
                 </div>
@@ -283,7 +283,7 @@ export default function CheckoutPage() {
                     type="email"
                     value={form.email}
                     onChange={(e) => set("email", e.target.value)}
-                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("john@research.com", "juan@research.com")}
+                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("you@example.com", "tu@correo.com")}
                   />
                 </div>
                 <div>
@@ -330,7 +330,7 @@ export default function CheckoutPage() {
                     name="address" autoComplete="address-line1"
                     value={form.address}
                     onChange={(e) => set("address", e.target.value)}
-                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder="123 Research Blvd"
+                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("Street and number", "Calle y número")}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -340,7 +340,7 @@ export default function CheckoutPage() {
                     name="city" autoComplete="address-level2"
                       value={form.city}
                       onChange={(e) => set("city", e.target.value)}
-                      className={INPUT_CLASS} style={INPUT_STYLE} placeholder="Miami"
+                      className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("City", "Ciudad")}
                     />
                   </div>
                   <div>
@@ -365,7 +365,7 @@ export default function CheckoutPage() {
                     name="zip" autoComplete="postal-code" inputMode="numeric" maxLength={10}
                     value={form.zip}
                     onChange={(e) => set("zip", e.target.value)}
-                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder="33101"
+                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("5 digits", "5 dígitos")}
                   />
                 </div>
                 <div>
@@ -374,7 +374,7 @@ export default function CheckoutPage() {
                     name="tel" type="tel" autoComplete="tel-national" inputMode="tel" maxLength={20}
                     value={form.phone}
                     onChange={(e) => set("phone", e.target.value)}
-                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder="(305) 555-0123"
+                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("10-digit US number", "10 dígitos de EE. UU.")}
                     aria-invalid={form.phone !== "" && !phoneOk}
                   />
                   <p className="text-[11.5px] mt-1" style={{ color: form.phone !== "" && !phoneOk ? "#DC2626" : "#9E9EA8" }}>
