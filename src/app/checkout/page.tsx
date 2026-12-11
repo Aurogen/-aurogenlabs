@@ -12,6 +12,20 @@ import {
 } from "@/lib/promos";
 
 // Set when Stripe is connected; without it orders are taken for manual payment.
+/** US states and DC, shipped by UPS. Value is the 2-letter code used on labels. */
+const US_STATES: [string, string][] = [
+  ["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],
+  ["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],
+  ["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],
+  ["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],
+  ["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],
+  ["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],
+  ["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],
+  ["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],
+  ["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],
+  ["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"],
+];
+
 const CARD_PAYMENTS = Boolean(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
 const INPUT_STYLE = {
@@ -331,12 +345,18 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <label className={LABEL_CLASS} style={LABEL_STYLE}>{t("State", "Estado")}</label>
-                    <input
-                    name="state" autoComplete="address-level1" autoCapitalize="characters" maxLength={2}
+                    {/* A real list: browser autofill sends the full state name, which a 2-letter text box dropped. */}
+                    <select
+                      name="state" autoComplete="address-level1"
                       value={form.stateField}
                       onChange={(e) => set("stateField", e.target.value)}
-                      className={INPUT_CLASS} style={INPUT_STYLE} placeholder="FL"
-                    />
+                      className={INPUT_CLASS} style={INPUT_STYLE}
+                    >
+                      <option value="">{t("Select", "Selecciona")}</option>
+                      {US_STATES.map(([code, name]) => (
+                        <option key={code} value={code}>{name}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
                 <div>
