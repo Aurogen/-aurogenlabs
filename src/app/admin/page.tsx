@@ -31,6 +31,7 @@ import {
   Printer,
 } from "lucide-react";
 import ProductsTab from "@/components/admin/ProductsTab";
+import { CONTACT } from "@/lib/contact";
 import AnalyticsTab from "@/components/admin/AnalyticsTab";
 import AffiliatesTab from "@/components/admin/AffiliatesTab";
 
@@ -502,6 +503,49 @@ function LabelPanel({
   );
 }
 
+const escHtml = (v: unknown) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+
+/** Opens a printable packing slip for one order (goes inside the box; no prices). */
+function printPackingList(order: Order) {
+  const w = window.open("", "_blank");
+  if (!w) return;
+  const origin = window.location.origin;
+  const units = (order.items ?? []).reduce((n, i) => n + i.quantity, 0);
+  const rows = (order.items ?? [])
+    .map((i) => `<tr><td>${escHtml(i.name)}${i.concentration ? ` · ${escHtml(i.concentration)}` : ""}</td><td class="c">${escHtml(i.quantity)}</td><td class="c box"></td></tr>`)
+    .join("");
+  const method = order.shipping_method === "overnight" ? "UPS Next Day Air (overnight)" : "UPS Ground";
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Packing list ${escHtml(order.id)}</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:32px;font-size:13px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #16264A;padding-bottom:12px}
+  header img{height:28px} .muted{color:#555} h1{font-size:18px;margin:18px 0 4px}
+  .grid{display:flex;gap:32px;margin:12px 0 18px} .grid div{flex:1}
+  table{width:100%;border-collapse:collapse;margin-top:8px} th,td{border-bottom:1px solid #ddd;padding:8px 6px;text-align:left}
+  th{background:#f3f3f5;font-size:12px} .c{text-align:center;width:70px} .box{width:60px}
+  .note{margin-top:22px;font-size:11px;line-height:1.5;color:#333;border-top:1px solid #ddd;padding-top:10px}
+  @media print{body{margin:12mm}.noprint{display:none}}
+</style></head><body>
+<header>
+  <div><img src="${origin}/brand/wordmark-navy.png" alt="Aurogen"><div class="muted" style="margin-top:6px">${escHtml(CONTACT.company)}<br>${escHtml(CONTACT.street)}, ${escHtml(CONTACT.city)}<br>${escHtml(CONTACT.phone)} · ${escHtml(CONTACT.email)}</div></div>
+  <div style="text-align:right"><strong>PACKING LIST</strong><br>Order #${escHtml(order.id)}<br><span class="muted">${escHtml(fmt(order.created_at))}</span></div>
+</header>
+<div class="grid">
+  <div><h1>Ship to</h1>${escHtml(order.name)}${order.company ? `<br>${escHtml(order.company)}` : ""}<br>${escHtml(order.address)}${order.phone ? `<br>${escHtml(order.phone)}` : ""}</div>
+  <div><h1>Shipping</h1>${escHtml(method)}<br><span class="muted">${units} ${units === 1 ? "unit" : "units"}</span>${order.tracking_number ? `<br>Tracking: ${escHtml(order.tracking_number)}` : ""}</div>
+</div>
+<table><thead><tr><th>Product</th><th class="c">Qty</th><th class="c">Packed</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="note">
+  All products sold on this website are intended for research and identification purposes only. These products are not intended for human dosing, injection, or ingestion.<br>
+  Certificates of Analysis: ${escHtml(origin.replace(/^https?:\/\//, ""))}/quality · Questions about this order: ${escHtml(CONTACT.email)} · ${escHtml(CONTACT.phone)}
+</div>
+<p class="noprint" style="margin-top:20px"><button onclick="window.print()">Print</button></p>
+<script>window.onload=function(){setTimeout(function(){window.print()},300)}</script>
+</body></html>`);
+  w.document.close();
+}
+
 function OrdersTab({
   orders,
   labelsLive,
@@ -714,6 +758,13 @@ function OrdersTab({
                           </select>
                           <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: "#6E6E73" }} />
                         </div>
+                        <button
+                          onClick={() => printPackingList(order)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-opacity hover:opacity-70"
+                          style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" }}
+                        >
+                          <Printer className="w-3.5 h-3.5" /> Packing list
+                        </button>
                       </div>
                     </div>
 
