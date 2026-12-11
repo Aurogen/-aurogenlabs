@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import FeaturedProducts from "@/components/FeaturedProducts";
 import Hero from "@/components/Hero";
 import TrustSection from "@/components/TrustSection";
+import TrustStrip from "@/components/TrustStrip";
 import HowItWorks from "@/components/HowItWorks";
 import FAQ from "@/components/FAQ";
 import { MerchComingSoon, SupplementsComingSoon } from "@/components/ComingSoonSections";
@@ -27,6 +28,8 @@ export default async function HomePage() {
   return (
     <>
       <FeaturedProducts products={featured} />
+
+      <TrustStrip />
 
       <Hero />
 

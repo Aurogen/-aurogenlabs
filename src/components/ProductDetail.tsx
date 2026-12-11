@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ShoppingCart, Bell, FlaskConical, ChevronRight,
   Thermometer, Scale, Package, FileText, CheckCircle,
-  ChevronDown, ChevronUp,
+  ChevronDown, ChevronUp, Truck,
 } from "lucide-react";
 import type { Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
@@ -17,6 +17,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { categoryLabel, productLongDescription, purityLabel, sizeLabel, storageLabel } from "@/data/products-es";
 import PromoHint from "@/components/PromoHint";
 import { FREE_SHIPPING_MIN, FLAT_SHIPPING, OVERNIGHT_SHIPPING, DELIVERY_DAYS, SAME_DAY_CUTOFF } from "@/lib/shipping";
+import { shipEta, fmtDay, pricePerMg } from "@/lib/ship-eta";
 
 type Tab = "desc" | "specs" | "faq";
 
@@ -53,6 +54,15 @@ export default function ProductDetail({ product, related, variants = [] }: Props
   const [activeTab, setActiveTab] = useState<Tab>("desc");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [openInfo, setOpenInfo] = useState<string | null>(null);
+  // Clock for the same-day countdown; set after mount so server and browser render the same HTML.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 30_000);
+    return () => { clearTimeout(first); clearInterval(id); };
+  }, []);
+  const eta = now ? shipEta(now) : null;
 
   const buyRef = useRef<HTMLDivElement>(null);
   const [showStickyBuy, setShowStickyBuy] = useState(false);
@@ -202,7 +212,7 @@ export default function ProductDetail({ product, related, variants = [] }: Props
                         replace
                         role="radio"
                         aria-checked={active}
-                        className="h-10 min-w-[72px] px-4 rounded-xl text-sm font-medium flex items-center justify-center transition-colors"
+                        className="min-w-[84px] px-3 py-2 rounded-xl text-sm font-medium flex flex-col items-center justify-center leading-tight transition-colors"
                         style={{
                           background: active ? "#1D1D1F" : "#FFFFFF",
                           color: active ? "#FFFFFF" : v.inStock ? "#1D1D1F" : "#9E9EA8",
@@ -210,7 +220,11 @@ export default function ProductDetail({ product, related, variants = [] }: Props
                           textDecoration: v.inStock ? "none" : "line-through",
                         }}
                       >
-                        {v.concentration}
+                        <span>{v.concentration}</span>
+                        <span className="text-xs mt-0.5" style={{ opacity: 0.85 }}>${v.price}</span>
+                        {pricePerMg(v.price, v.concentration) && (
+                          <span className="text-[10px] mt-0.5" style={{ opacity: 0.6 }}>{pricePerMg(v.price, v.concentration)}</span>
+                        )}
                       </Link>
                     );
                   })}
@@ -226,6 +240,9 @@ export default function ProductDetail({ product, related, variants = [] }: Props
               >
                 ${product.price}
               </span>
+              {pricePerMg(product.price, product.concentration) && (
+                <span className="text-sm" style={{ color: "#6E6E73" }}>{pricePerMg(product.price, product.concentration)}</span>
+              )}
               {product.originalPrice && (
                 <>
                   <span className="text-xl line-through" style={{ color: "#9E9EA8" }}>
@@ -323,6 +340,43 @@ export default function ProductDetail({ product, related, variants = [] }: Props
                 <Bell className="w-5 h-5" />
                 {t("Notify Me When In Stock", "Avísame cuando vuelva a haber stock")}
               </button>
+            )}
+
+            {/* Shipping at a glance: same-day countdown and the estimated UPS Ground window. */}
+            {product.inStock && (
+              <div className="mb-4 p-4 rounded-xl text-left" style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.08)" }}>
+                {eta && (
+                  <p className="text-sm font-medium mb-3 flex items-center gap-2" style={{ color: "#1D1D1F" }}>
+                    <Truck className="w-4 h-4 shrink-0" style={{ color: "#16264A" }} />
+                    {eta.minutesLeft != null
+                      ? t(
+                          `Order within the next ${Math.floor(eta.minutesLeft / 60)}h ${eta.minutesLeft % 60}m and it ships today.`,
+                          `Ordena en las próximas ${Math.floor(eta.minutesLeft / 60)}h ${eta.minutesLeft % 60}m y sale hoy.`,
+                        )
+                      : t(`Order now and it ships ${fmtDay(eta.shipDate, "en")}.`, `Ordena ahora y sale el ${fmtDay(eta.shipDate, "es")}.`)}
+                  </p>
+                )}
+                <ul className="space-y-2.5">
+                  {[
+                    [t(`Free shipping on orders of $${FREE_SHIPPING_MIN}+`, `Envío gratis en pedidos de $${FREE_SHIPPING_MIN} o más`),
+                     t(`$${FLAT_SHIPPING} UPS Ground below that.`, `$${FLAT_SHIPPING} por UPS Ground por debajo de ese monto.`)],
+                    [t(`${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} business day shipping`, `Envío en ${DELIVERY_DAYS.min}–${DELIVERY_DAYS.max} días hábiles`),
+                     eta ? t(`Estimated arrival ${fmtDay(eta.arriveFrom, "en")} – ${fmtDay(eta.arriveTo, "en")}.`, `Llegada estimada: ${fmtDay(eta.arriveFrom, "es")} – ${fmtDay(eta.arriveTo, "es")}.`) : ""],
+                    [t("Overnight available", "Envío overnight disponible"),
+                     t(`UPS next business day, $${OVERNIGHT_SHIPPING}, chosen at checkout.`, `UPS al siguiente día hábil, $${OVERNIGHT_SHIPPING}, se elige en el checkout.`)],
+                    [t("Ships from the USA", "Se envía desde EE. UU."),
+                     t(`Orders before ${SAME_DAY_CUTOFF} ship the same business day.`, `Los pedidos antes de las ${SAME_DAY_CUTOFF} salen el mismo día hábil.`)],
+                  ].map(([title, sub]) => (
+                    <li key={title} className="flex gap-2.5">
+                      <CheckCircle className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#1B7A45" }} />
+                      <div>
+                        <p className="text-sm font-medium" style={{ color: "#1D1D1F" }}>{title}</p>
+                        {sub && <p className="text-xs" style={{ color: "#6E6E73" }}>{sub}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             <div className="mb-3"><PromoHint compact /></div>
