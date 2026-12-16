@@ -128,7 +128,7 @@ export default function Footer() {
       <div className="py-6 px-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-gray-600 text-center">
           <p>
-            <T en="© 2026 Aurogen Labs · All rights reserved." es="© 2026 Aurogen Labs · Todos los derechos reservados." />
+            <T en="© 2026 Aurogen Biotech · All rights reserved." es="© 2026 Aurogen Biotech · Todos los derechos reservados." />
           </p>
           <div className="flex items-center gap-4">
             <span

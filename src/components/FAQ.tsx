@@ -10,8 +10,8 @@ const FAQS = [
   {
     q_en: "Is it legal to purchase these compounds?",
     q_es: "¿Es legal comprar estos compuestos?",
-    a_en: "Yes. All compounds sold by Aurogen Labs are strictly for in-vitro research and laboratory use only. They are not intended for human consumption, diagnostic use, or veterinary applications. Purchasing for legitimate research purposes is legal in the United States.",
-    a_es: "Sí. Todos los compuestos vendidos por Aurogen Labs son estrictamente para uso en investigación in vitro y de laboratorio únicamente. No están destinados al consumo humano, uso diagnóstico o aplicaciones veterinarias. La compra con fines de investigación legítima es legal en los Estados Unidos.",
+    a_en: "Yes. All compounds sold by Aurogen Biotech are strictly for in-vitro research and laboratory use only. They are not intended for human consumption, diagnostic use, or veterinary applications. Purchasing for legitimate research purposes is legal in the United States.",
+    a_es: "Sí. Todos los compuestos vendidos por Aurogen Biotech son estrictamente para uso en investigación in vitro y de laboratorio únicamente. No están destinados al consumo humano, uso diagnóstico o aplicaciones veterinarias. La compra con fines de investigación legítima es legal en los Estados Unidos.",
   },
   {
     q_en: "How do I verify the purity of what I receive?",

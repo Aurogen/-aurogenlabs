@@ -6,7 +6,7 @@ import PageHero from "@/components/PageHero";
 
 export const metadata: Metadata = {
   title: "Refund Policy",
-  description: "Aurogen Labs refund and returns policy for research compounds. All sales are final. Learn about eligible claims for damaged or incorrect orders.",
+  description: "Aurogen Biotech refund and returns policy for research compounds. All sales are final. Learn about eligible claims for damaged or incorrect orders.",
 };
 
 export default function RefundPage() {
@@ -156,7 +156,7 @@ export default function RefundPage() {
                 >
                   <p className="font-semibold mb-2" style={{ color: "#1D1D1F" }}>Research Use Only</p>
                   <p>
-                    All products sold by Aurogen Labs are intended exclusively for in-vitro laboratory and scientific
+                    All products sold by Aurogen Biotech are intended exclusively for in-vitro laboratory and scientific
                     research purposes. They are not intended for human consumption, are not drugs or supplements, and
                     have not been evaluated by the FDA. By placing an order, you confirm that you are a qualified
                     researcher and that the compounds will be used solely for research purposes.
@@ -308,7 +308,7 @@ export default function RefundPage() {
                 >
                   <p className="font-semibold mb-2" style={{ color: "#1D1D1F" }}>Solo para uso en investigación</p>
                   <p>
-                    Todos los productos vendidos por Aurogen Labs están destinados exclusivamente a fines de investigación
+                    Todos los productos vendidos por Aurogen Biotech están destinados exclusivamente a fines de investigación
                     científica y de laboratorio in vitro. No están destinados al consumo humano, no son medicamentos ni
                     suplementos y no han sido evaluados por la FDA. Al realizar un pedido, usted confirma que es un
                     investigador calificado y que los compuestos se utilizarán únicamente con fines de investigación.

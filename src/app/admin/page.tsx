@@ -198,7 +198,7 @@ export default function AdminPage() {
       <div style={{ background: "#FFFFFF", borderBottom: "1px solid rgba(0,0,0,0.08)" }}>
         <div className="max-w-7xl mx-auto px-4 py-5 flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold tracking-[0.25em] mb-0.5" style={{ color: "#6E6E73" }}>AUROGEN LABS</p>
+            <p className="text-xs font-bold tracking-[0.25em] mb-0.5" style={{ color: "#6E6E73" }}>AUROGEN BIOTECH</p>
             <h1 className="text-xl font-bold" style={{ color: "#1D1D1F" }}>Admin Panel</h1>
           </div>
           <button

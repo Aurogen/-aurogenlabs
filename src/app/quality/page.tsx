@@ -5,7 +5,7 @@ import PageHero from "@/components/PageHero";
 
 export const metadata: Metadata = {
   title: "Quality & Testing",
-  description: "Every Aurogen Labs peptide is third-party tested for purity and identity. Learn about our quality standards, CoA process, and manufacturing practices.",
+  description: "Every Aurogen Biotech peptide is third-party tested for purity and identity. Learn about our quality standards, CoA process, and manufacturing practices.",
 };
 
 const STEPS = [
@@ -132,8 +132,8 @@ export default function QualityPage() {
       <div className="py-8 px-4 text-center" style={{ borderTop: "1px solid rgba(0,0,0,0.08)" }}>
         <p className="text-xs" style={{ color: "#9E9EA8" }}>
           <T
-            en="Aurogen Labs products are intended for laboratory research use only. Not for human or veterinary use."
-            es="Los productos de Aurogen Labs están destinados únicamente a la investigación en laboratorio. No son para uso humano ni veterinario."
+            en="Aurogen Biotech products are intended for laboratory research use only. Not for human or veterinary use."
+            es="Los productos de Aurogen Biotech están destinados únicamente a la investigación en laboratorio. No son para uso humano ni veterinario."
           />
         </p>
       </div>

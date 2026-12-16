@@ -159,8 +159,8 @@ export default function ProtocolsPage() {
       <div className="py-8 px-4 text-center" style={{ borderTop: "1px solid rgba(0,0,0,0.08)" }}>
         <p className="text-xs" style={{ color: "#9E9EA8" }}>
           <T
-            en="Aurogen Labs products are intended for laboratory research use only. Not for human or veterinary use."
-            es="Los productos de Aurogen Labs están destinados únicamente a la investigación en laboratorio. No son para uso humano ni veterinario."
+            en="Aurogen Biotech products are intended for laboratory research use only. Not for human or veterinary use."
+            es="Los productos de Aurogen Biotech están destinados únicamente a la investigación en laboratorio. No son para uso humano ni veterinario."
           />
         </p>
       </div>

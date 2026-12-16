@@ -34,14 +34,14 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.aurogenbio.com"),
   title: {
-    default: "Aurogen Labs | Premium Peptides for Research",
-    template: "%s | Aurogen Labs",
+    default: "Aurogen Biotech | Premium Peptides for Research",
+    template: "%s | Aurogen Biotech",
   },
   description:
     "Premium quality research peptides — ≥98% purity, third-party tested, US manufactured. For laboratory and scientific research use only.",
-  keywords: ["research peptides", "peptide reagents", "BPC-157", "TB-500", "GLP3-RT", "GLP2-TZ", "HPLC-verified", "certificate of analysis", "Aurogen Labs"],
+  keywords: ["research peptides", "peptide reagents", "BPC-157", "TB-500", "GLP3-RT", "GLP2-TZ", "HPLC-verified", "certificate of analysis", "Aurogen Biotech"],
   openGraph: {
-    siteName: "Aurogen Labs",
+    siteName: "Aurogen Biotech",
     type: "website",
     locale: "en_US",
     images: [
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
         url: "/og-v2.png",
         width: 1200,
         height: 630,
-        alt: "Aurogen Labs — Premium Research Peptides",
+        alt: "Aurogen Biotech — Premium Research Peptides",
       },
     ],
   },

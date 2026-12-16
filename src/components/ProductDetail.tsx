@@ -524,8 +524,8 @@ export default function ProductDetail({ product, related, variants = [] }: Props
                     <p className="text-base font-bold mb-1.5" style={{ color: "#16264A" }}>{t("Research Disclaimer", "Aviso de investigación")}</p>
                     <p className="text-sm font-bold leading-relaxed" style={{ color: "#16264A" }}>
                       {t(
-                        "All research peptides sold by Aurogen Labs are intended for laboratory and scientific research purposes only. These compounds are not intended for human consumption and have not been evaluated by the FDA.",
-                        "Todos los péptidos de investigación que vende Aurogen Labs están destinados únicamente a fines de investigación científica y de laboratorio. Estos compuestos no son para consumo humano y no han sido evaluados por la FDA.",
+                        "All research peptides sold by Aurogen Biotech are intended for laboratory and scientific research purposes only. These compounds are not intended for human consumption and have not been evaluated by the FDA.",
+                        "Todos los péptidos de investigación que vende Aurogen Biotech están destinados únicamente a fines de investigación científica y de laboratorio. Estos compuestos no son para consumo humano y no han sido evaluados por la FDA.",
                       )}
                     </p>
                   </div>

@@ -186,7 +186,7 @@ export async function syncOrderToQuickBooks(order: OrderSyncPayload): Promise<vo
         CustomerRef: { value: customerId },
         Line: lines,
         TotalAmt: order.total,
-        PrivateNote: `Order ${order.id} — synced from Aurogen Labs`,
+        PrivateNote: `Order ${order.id} — synced from Aurogen Biotech`,
       },
       cb
     )

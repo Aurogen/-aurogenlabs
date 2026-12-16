@@ -392,8 +392,8 @@ export default function CheckoutPage() {
                   />
                   <span className="text-xs leading-relaxed" style={{ color: "#6E6E73" }}>
                     {t(
-                      "Text me offers and news from Aurogen Labs (optional). Message frequency varies; msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.",
-                      "Envíenme ofertas y novedades de Aurogen Labs por SMS (opcional). La frecuencia varía; pueden aplicar cargos de mensajes y datos. Responde STOP para darte de baja. Aceptar no es condición de compra.",
+                      "Text me offers and news from Aurogen Biotech (optional). Message frequency varies; msg & data rates may apply. Reply STOP to opt out. Consent is not a condition of purchase.",
+                      "Envíenme ofertas y novedades de Aurogen Biotech por SMS (opcional). La frecuencia varía; pueden aplicar cargos de mensajes y datos. Responde STOP para darte de baja. Aceptar no es condición de compra.",
                     )}
                   </span>
                 </label>

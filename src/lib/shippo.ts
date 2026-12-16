@@ -30,7 +30,7 @@ export interface ParcelDimensions {
 /** Our return address, printed on every label. Set in Vercel (UPS requires a phone for the sender). */
 function fromAddress(): ShipmentAddress {
   return {
-    name: process.env.SHIPPO_FROM_NAME ?? "Aurogen Labs",
+    name: process.env.SHIPPO_FROM_NAME ?? "Aurogen Biotech",
     street1: process.env.SHIPPO_FROM_STREET ?? "",
     street2: process.env.SHIPPO_FROM_STREET2 || undefined,
     city: process.env.SHIPPO_FROM_CITY ?? "",

@@ -39,7 +39,7 @@ const LOGO = `
 const FOOTER = `
   <div style="text-align:center;padding-top:24px;border-top:1px solid rgba(0,0,0,0.07);margin-top:8px;">
     <p style="color:#9E9EA8;font-size:11px;margin:0 0 6px;">All products sold on this website are intended for research and identification purposes only. These products are not intended for human dosing, injection, or ingestion.</p>
-    <p style="color:#9E9EA8;font-size:11px;margin:0;">© 2026 Aurogen Labs · For research use only</p>
+    <p style="color:#9E9EA8;font-size:11px;margin:0;">© 2026 Aurogen Biotech · For research use only</p>
   </div>`;
 
 function esc(value: string) {
@@ -153,7 +153,7 @@ export async function sendOrderConfirmation(to: string, order: {
   return sendEmail({
     from: FROM,
     to,
-    subject: `${heading} #${order.id} — Aurogen Labs`,
+    subject: `${heading} #${order.id} — Aurogen Biotech`,
     html,
   });
 }
@@ -169,14 +169,14 @@ export async function sendNewsletterWelcome(to: string) {
       Expect new peptides, lab guides, and exclusive offers — no spam, ever.
     </p>
     <a href="https://www.aurogenbio.com/shop" style="display:inline-block;background:#0A84FF;color:#ffffff;font-weight:700;font-size:14px;letter-spacing:0.5px;padding:14px 32px;border-radius:100px;text-decoration:none;">Browse Compounds</a>
-    <p style="color:#9E9EA8;font-size:11px;margin:28px 0 0;">© 2026 Aurogen Labs · <a href="${unsubUrl}" style="color:#9E9EA8;">Unsubscribe</a></p>
+    <p style="color:#9E9EA8;font-size:11px;margin:28px 0 0;">© 2026 Aurogen Biotech · <a href="${unsubUrl}" style="color:#9E9EA8;">Unsubscribe</a></p>
   </div>
 </body></html>`;
 
   return sendEmail({
     from: FROM,
     to,
-    subject: "Welcome to Aurogen Labs — You're on the list",
+    subject: "Welcome to Aurogen Biotech — You're on the list",
     html,
   });
 }
@@ -235,7 +235,7 @@ export async function sendAdminOrderNotification(order: {
     <p style="font-size:18px;font-weight:700;border-top:1px solid rgba(0,0,0,0.08);padding-top:12px;margin-top:12px;color:#1B7A45;">
       Total: $${order.total.toFixed(2)}
     </p>
-    <p style="color:#9E9EA8;font-size:12px;">Aurogen Labs — Internal notification</p>
+    <p style="color:#9E9EA8;font-size:12px;">Aurogen Biotech — Internal notification</p>
   </div>
 </body></html>`;
 
@@ -267,7 +267,7 @@ export async function sendAdminStockAlert(products: { name: string; concentratio
     <h2 style="margin:0 0 8px;color:#1D1D1F;">${soldOut.length ? "Product sold out" : "Low stock"}</h2>
     <p style="color:#6E6E73;margin:0 0 16px;">${soldOut.length ? "Sold-out products are now shown as out of stock on the store." : "These products are running low."} Update the units in Admin &gt; Products when you restock.</p>
     <table style="width:100%;border-collapse:collapse;font-size:14px;">${rows}</table>
-    <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Labs — Internal notification</p>
+    <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Biotech — Internal notification</p>
   </div>
 </body></html>`;
 
@@ -299,7 +299,7 @@ export async function sendAdminOversold(
     <h2 style="margin:0 0 8px;color:#C0392B;">Order #${esc(orderId)} is short on stock</h2>
     <p style="color:#6E6E73;margin:0 0 16px;">This order was paid, but there were not enough units left. Contact the customer, then ship a partial order, wait for restock, or refund it in Square.</p>
     <table style="width:100%;border-collapse:collapse;font-size:14px;">${rows}</table>
-    <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Labs — Internal notification</p>
+    <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Biotech — Internal notification</p>
   </div>
 </body></html>`;
   return sendEmail({ from: FROM, to: adminEmail, subject: `Action needed: order #${orderId} is short on stock`, html });
@@ -329,7 +329,7 @@ export async function sendAdminPartnerApplication(app: {
     <p style="color:#1D1D1F;margin:0 0 16px;"><strong>${esc(app.name)}</strong> (${esc(app.email)})</p>
     ${rows}
     <a href="${site}/admin" style="display:inline-block;margin-top:8px;background:#1D1D1F;color:#fff;font-weight:600;font-size:13px;padding:10px 20px;border-radius:100px;text-decoration:none;">Review in admin</a>
-    <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Labs — Internal notification</p>
+    <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Biotech — Internal notification</p>
   </div>
 </body></html>`;
 
@@ -355,14 +355,14 @@ export async function sendWaitlistRestock(to: string, productName: string) {
       You&apos;re one of the first to know. Don&apos;t wait — stock goes fast.
     </p>
     <a href="https://www.aurogenbio.com/shop" style="display:inline-block;background:#0A84FF;color:#ffffff;font-weight:700;font-size:14px;padding:14px 32px;border-radius:100px;text-decoration:none;">Order Now</a>
-    <p style="color:#9E9EA8;font-size:11px;margin:28px 0 0;">© 2026 Aurogen Labs · You received this because you joined the waitlist.</p>
+    <p style="color:#9E9EA8;font-size:11px;margin:28px 0 0;">© 2026 Aurogen Biotech · You received this because you joined the waitlist.</p>
   </div>
 </body></html>`;
 
   return sendEmail({
     from: FROM,
     to,
-    subject: `${productName} is back in stock — Aurogen Labs`,
+    subject: `${productName} is back in stock — Aurogen Biotech`,
     html,
   });
 }
@@ -394,7 +394,7 @@ export async function sendAffiliateApproved(
     ${LOGO}
     <h1 style="color:#1D1D1F;font-size:24px;font-weight:800;margin:0 0 12px;">You&apos;re approved!</h1>
     <p style="color:#6E6E73;font-size:15px;line-height:1.6;margin:0 0 20px;">
-      Congrats ${esc(name)}! Your Aurogen Labs affiliate account is active.
+      Congrats ${esc(name)}! Your Aurogen Biotech affiliate account is active.
     </p>
     <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.08);border-radius:12px;padding:20px;margin:0 0 24px;text-align:left;">
       <p style="color:#1D1D1F;font-weight:600;font-size:14px;margin:0 0 12px;">Your affiliate details:</p>
@@ -411,7 +411,7 @@ export async function sendAffiliateApproved(
   return sendEmail({
     from: FROM,
     to,
-    subject: "Affiliate application approved — Aurogen Labs",
+    subject: "Affiliate application approved — Aurogen Biotech",
     html,
   });
 }
@@ -423,7 +423,7 @@ export async function sendAffiliateRejected(to: string, name: string) {
     ${LOGO}
     <h1 style="color:#1D1D1F;font-size:24px;font-weight:800;margin:0 0 12px;">Application Update</h1>
     <p style="color:#6E6E73;font-size:15px;line-height:1.6;margin:0 0 20px;">
-      Hi ${name}, thank you for your interest in the Aurogen Labs Affiliate Program.
+      Hi ${name}, thank you for your interest in the Aurogen Biotech Affiliate Program.
     </p>
     <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.08);border-radius:12px;padding:20px;margin:0 0 24px;">
       <p style="color:#6E6E73;font-size:14px;margin:0;line-height:1.6;">
@@ -438,7 +438,7 @@ export async function sendAffiliateRejected(to: string, name: string) {
   return sendEmail({
     from: FROM,
     to,
-    subject: "Affiliate application update — Aurogen Labs",
+    subject: "Affiliate application update — Aurogen Biotech",
     html,
   });
 }
@@ -479,7 +479,7 @@ export async function sendShippingConfirmation(to: string, order: {
   return sendEmail({
     from: FROM,
     to,
-    subject: `Your order #${order.id} has shipped — Aurogen Labs`,
+    subject: `Your order #${order.id} has shipped — Aurogen Biotech`,
     html,
   });
 }
@@ -491,7 +491,7 @@ export async function sendAffiliateReceived(to: string, name: string) {
     ${LOGO}
     <h1 style="color:#1D1D1F;font-size:24px;font-weight:800;margin:0 0 12px;">Application Received</h1>
     <p style="color:#6E6E73;font-size:15px;line-height:1.6;margin:0 0 20px;">
-      Hi ${esc(name)}, thanks for applying to the Aurogen Labs Partner Program.
+      Hi ${esc(name)}, thanks for applying to the Aurogen Biotech Partner Program.
     </p>
     <div style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.08);border-radius:12px;padding:20px;margin:0 0 24px;text-align:left;">
       <p style="color:#1D1D1F;font-weight:600;font-size:14px;margin:0 0 12px;">What happens next:</p>
@@ -506,7 +506,7 @@ export async function sendAffiliateReceived(to: string, name: string) {
   return sendEmail({
     from: FROM,
     to,
-    subject: "Partner application received — Aurogen Labs",
+    subject: "Partner application received — Aurogen Biotech",
     html,
   });
 }

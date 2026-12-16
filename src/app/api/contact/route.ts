@@ -30,7 +30,7 @@ export async function POST(req: Request) {
         ${subject ? `<p style="color:#1D1D1F;"><strong>Subject:</strong> ${subject}</p>` : ""}
         <p style="color:#1D1D1F;"><strong>Message:</strong></p>
         <div style="background:#F6F6F8;border-radius:8px;padding:16px;color:#1D1D1F;white-space:pre-wrap;">${message}</div>
-        <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Labs — Contact Form</p>
+        <p style="color:#9E9EA8;font-size:12px;margin-top:16px;">Aurogen Biotech — Contact Form</p>
       </div>
     `,
   });

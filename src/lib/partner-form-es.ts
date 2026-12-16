@@ -63,7 +63,7 @@ const ES: Record<string, string> = {
   "Select a country": "Elige un país",
   "Who is your audience?": "¿Quién es tu audiencia?",
   "e.g. researchers, lab professionals, science educators": "p. ej. investigadores, profesionales de laboratorio, divulgadores científicos",
-  "How would you promote Aurogen Labs?": "¿Cómo promocionarías Aurogen Labs?",
+  "How would you promote Aurogen Biotech?": "¿Cómo promocionarías Aurogen Biotech?",
   "Content formats, frequency, channels…": "Formatos de contenido, frecuencia, canales…",
   "I understand all products are for laboratory research use only, and I will not make health, dosing or human-use claims when promoting them.":
     "Entiendo que todos los productos son solo para uso de investigación en laboratorio, y no haré afirmaciones de salud, dosificación ni uso en humanos al promocionarlos.",

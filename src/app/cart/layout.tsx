@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Your Cart",
-  description: "Review your Aurogen Labs order before checkout.",
+  description: "Review your Aurogen Biotech order before checkout.",
   robots: { index: false, follow: false },
 };
 

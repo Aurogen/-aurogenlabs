@@ -152,7 +152,7 @@ export const DEFAULT_PARTNER_FORM: PartnerFormConfig = {
     {
       id: "plan",
       type: "textarea",
-      label: "How would you promote Aurogen Labs?",
+      label: "How would you promote Aurogen Biotech?",
       placeholder: "Content formats, frequency, channels…",
       required: true,
     },

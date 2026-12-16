@@ -4,7 +4,7 @@ import PageHero from "@/components/PageHero";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Aurogen Labs Privacy Policy. Learn how we collect, use, and protect your personal information.",
+  description: "Aurogen Biotech Privacy Policy. Learn how we collect, use, and protect your personal information.",
   robots: { index: false, follow: false },
 };
 
@@ -46,8 +46,8 @@ export default function PrivacyPage() {
 
         <p className="text-sm mb-12 leading-relaxed" style={{ color: "#6E6E73" }}>
           <T
-            en="At Aurogen Labs, we are committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal information."
-            es="En Aurogen Labs, nos comprometemos a proteger su privacidad. Esta política explica cómo recopilamos, usamos y protegemos su información personal."
+            en="At Aurogen Biotech, we are committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal information."
+            es="En Aurogen Biotech, nos comprometemos a proteger su privacidad. Esta política explica cómo recopilamos, usamos y protegemos su información personal."
           />
         </p>
 

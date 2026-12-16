@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await fetchProductBySlug(slug);
   if (!product) return {};
   return {
-    title: `${product.name} ${product.concentration} — Aurogen Labs`,
+    title: `${product.name} ${product.concentration} — Aurogen Biotech`,
     description: product.description,
   };
 }
@@ -47,7 +47,7 @@ export default async function ProductPage({ params }: Props) {
     name: product.name,
     description: product.description,
     sku: product.id,
-    brand: { "@type": "Brand", name: "Aurogen Labs" },
+    brand: { "@type": "Brand", name: "Aurogen Biotech" },
     offers: {
       "@type": "Offer",
       priceCurrency: "USD",
@@ -55,7 +55,7 @@ export default async function ProductPage({ params }: Props) {
       availability: product.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: "Aurogen Labs" },
+      seller: { "@type": "Organization", name: "Aurogen Biotech" },
     },
     ...(product.image ? { image: product.image } : {}),
   };

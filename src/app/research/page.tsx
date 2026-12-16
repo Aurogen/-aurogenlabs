@@ -99,8 +99,8 @@ export default function ResearchPage() {
         >
           <p className="text-sm leading-relaxed max-w-3xl mx-auto" style={{ color: "#16264A" }}>
             <T
-              en={<><strong>Disclaimer:</strong> All information in the Aurogen Labs Research Center is intended exclusively for qualified researchers in controlled laboratory environments. It does not constitute medical advice, diagnosis, or treatment. Peptides sold are not FDA-approved for human use.</>}
-              es={<><strong>Aviso legal:</strong> Toda la información del Centro de Investigación de Aurogen Labs está dirigida exclusivamente a investigadores calificados en entornos de laboratorio controlados. No constituye consejo, diagnóstico ni tratamiento médico. Los péptidos que vendemos no están aprobados por la FDA para uso humano.</>}
+              en={<><strong>Disclaimer:</strong> All information in the Aurogen Biotech Research Center is intended exclusively for qualified researchers in controlled laboratory environments. It does not constitute medical advice, diagnosis, or treatment. Peptides sold are not FDA-approved for human use.</>}
+              es={<><strong>Aviso legal:</strong> Toda la información del Centro de Investigación de Aurogen Biotech está dirigida exclusivamente a investigadores calificados en entornos de laboratorio controlados. No constituye consejo, diagnóstico ni tratamiento médico. Los péptidos que vendemos no están aprobados por la FDA para uso humano.</>}
             />
           </p>
         </div>

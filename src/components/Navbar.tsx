@@ -67,7 +67,7 @@ export default function Navbar() {
       >
         <div className="max-w-[1440px] mx-auto h-16 lg:h-20 px-5 sm:px-8 md:px-10 flex items-center gap-8 xl:gap-10 min-[1400px]:gap-12">
           {/* Logo */}
-          <Link href="/" className="flex items-center shrink-0" aria-label="Aurogen Labs home">
+          <Link href="/" className="flex items-center shrink-0" aria-label="Aurogen Biotech home">
             <span className="lg:hidden"><Logo height={36} /></span>
             <span className="hidden lg:inline-flex"><Logo height={46} /></span>
           </Link>

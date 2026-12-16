@@ -5,7 +5,7 @@ import PageHero from "@/components/PageHero";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "Aurogen Labs is a US-based research peptide company committed to ≥98% purity, full COA transparency, and serving the scientific research community.",
+  description: "Aurogen Biotech is a US-based research peptide company committed to ≥98% purity, full COA transparency, and serving the scientific research community.",
 };
 
 const STATS = [
@@ -34,8 +34,8 @@ const VALUES = [
     icon: Users,
     title: "Researcher-First",
     title_es: "El investigador primero",
-    desc: "We built Aurogen Labs for the scientific community. From batch-level COAs to our laboratory handling guides, every feature is designed for real researchers.",
-    desc_es: "Creamos Aurogen Labs para la comunidad científica. Desde los COA por lote hasta nuestras guías de manejo en laboratorio, cada función está pensada para investigadores reales.",
+    desc: "We built Aurogen Biotech for the scientific community. From batch-level COAs to our laboratory handling guides, every feature is designed for real researchers.",
+    desc_es: "Creamos Aurogen Biotech para la comunidad científica. Desde los COA por lote hasta nuestras guías de manejo en laboratorio, cada función está pensada para investigadores reales.",
   },
   {
     icon: Globe,
@@ -50,12 +50,12 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen" style={{ background: "#F5F4F0" }}>
       <PageHero
-        eyebrow={<T en="About Aurogen Labs" es="Sobre Aurogen Labs" />}
+        eyebrow={<T en="About Aurogen Biotech" es="Sobre Aurogen Biotech" />}
         title={<T en="Built for Science" es="Hecho para la ciencia" />}
         subtitle={
           <T
-            en="Aurogen Labs was founded with a single mission: to provide the scientific research community with the highest-purity peptides and research compounds available in the United States, backed by full transparency and rigorous quality control."
-            es="Aurogen Labs nació con una sola misión: ofrecer a la comunidad de investigación científica los péptidos y compuestos de investigación de mayor pureza disponibles en Estados Unidos, respaldados por total transparencia y un riguroso control de calidad."
+            en="Aurogen Biotech was founded with a single mission: to provide the scientific research community with the highest-purity peptides and research compounds available in the United States, backed by full transparency and rigorous quality control."
+            es="Aurogen Biotech nació con una sola misión: ofrecer a la comunidad de investigación científica los péptidos y compuestos de investigación de mayor pureza disponibles en Estados Unidos, respaldados por total transparencia y un riguroso control de calidad."
           />
         }
       />
@@ -95,24 +95,24 @@ export default function AboutPage() {
             <T
               en={<>
                 <p>
-                  Aurogen Labs was born out of frustration with the status quo in the research peptide market — inconsistent quality, opaque sourcing, and a lack of resources for researchers trying to do serious scientific work.
+                  Aurogen Biotech was born out of frustration with the status quo in the research peptide market — inconsistent quality, opaque sourcing, and a lack of resources for researchers trying to do serious scientific work.
                 </p>
                 <p>
                   We invested in US-based synthesis infrastructure, established relationships with independent testing laboratories, and built a platform that puts the researcher&apos;s needs first: full COAs on every batch, laboratory handling guides, and a catalog organized by compound class.
                 </p>
                 <p>
-                  Today, Aurogen Labs serves thousands of researchers, laboratories, and institutions across the United States. Our commitment to purity, transparency, and scientific integrity remains unchanged.
+                  Today, Aurogen Biotech serves thousands of researchers, laboratories, and institutions across the United States. Our commitment to purity, transparency, and scientific integrity remains unchanged.
                 </p>
               </>}
               es={<>
                 <p>
-                  Aurogen Labs nació de la frustración con el statu quo del mercado de péptidos de investigación: calidad inconsistente, abastecimiento poco claro y falta de recursos para los investigadores que intentan hacer un trabajo científico serio.
+                  Aurogen Biotech nació de la frustración con el statu quo del mercado de péptidos de investigación: calidad inconsistente, abastecimiento poco claro y falta de recursos para los investigadores que intentan hacer un trabajo científico serio.
                 </p>
                 <p>
                   Invertimos en infraestructura de síntesis en EE. UU., establecimos relaciones con laboratorios de análisis independientes y creamos una plataforma que pone primero las necesidades del investigador: COA completos en cada lote, guías de manejo en laboratorio y un catálogo organizado por clase de compuesto.
                 </p>
                 <p>
-                  Hoy, Aurogen Labs atiende a miles de investigadores, laboratorios e instituciones en todo Estados Unidos. Nuestro compromiso con la pureza, la transparencia y la integridad científica sigue intacto.
+                  Hoy, Aurogen Biotech atiende a miles de investigadores, laboratorios e instituciones en todo Estados Unidos. Nuestro compromiso con la pureza, la transparencia y la integridad científica sigue intacto.
                 </p>
               </>}
             />

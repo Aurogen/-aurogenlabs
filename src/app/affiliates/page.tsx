@@ -126,10 +126,10 @@ export default function PartnersPage() {
     <div style={{ background: "#F5F4F0" }}>
       <PageHero
         eyebrow={t("Partner program", "Programa de partners")}
-        title={t("Become an Aurogen Labs partner", "Conviértete en partner de Aurogen Labs")}
+        title={t("Become an Aurogen Biotech partner", "Conviértete en partner de Aurogen Biotech")}
         subtitle={t(
-          "For creators, educators and communities in the research space. Share Aurogen Labs with your audience and earn commission on every referred sale.",
-          "Para creadores, educadores y comunidades del mundo de la investigación. Comparte Aurogen Labs con tu audiencia y gana comisión por cada venta referida."
+          "For creators, educators and communities in the research space. Share Aurogen Biotech with your audience and earn commission on every referred sale.",
+          "Para creadores, educadores y comunidades del mundo de la investigación. Comparte Aurogen Biotech con tu audiencia y gana comisión por cada venta referida."
         )}
       >
         <a
