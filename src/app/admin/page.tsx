@@ -56,6 +56,9 @@ interface Order {
   sms_opt_in?: boolean | null;
   company?: string | null;
   research_field?: string | null;
+  channel?: string | null;
+  payment_method?: string | null;
+  notes?: string | null;
 }
 interface Stats {
   totalOrders: number;
@@ -82,13 +85,21 @@ const ORDER_STATUSES = ["pending_payment", "pending", "processing", "shipped", "
 
 /** Order list views: what needs doing first. */
 const ORDER_VIEWS = [
-  { key: "toship", label: "To ship", match: (o: Order) => o.status === "processing" },
+  { key: "toship", label: "To ship / pickup", match: (o: Order) => o.status === "processing" },
   { key: "shipped", label: "Shipped", match: (o: Order) => o.status === "shipped" || o.status === "delivered" },
   { key: "unpaid", label: "Unpaid", match: (o: Order) => o.status === "pending" || o.status === "pending_payment" },
   { key: "cancelled", label: "Cancelled", match: (o: Order) => o.status === "cancelled" },
   { key: "all", label: "All", match: () => true },
 ] as const;
 type OrderView = (typeof ORDER_VIEWS)[number]["key"];
+
+const PAYMENT_LABELS: Record<string, string> = {
+  cash: "Cash",
+  zelle: "Zelle",
+  card: "Card (in store)",
+  square_link: "Square payment link",
+  other: "Other",
+};
 
 function fmt(d?: string) {
   if (!d) return "—";
@@ -271,7 +282,7 @@ export default function AdminPage() {
 
       <div className="max-w-7xl mx-auto px-4 py-6">
         {tab === "orders" && (
-          <OrdersTab orders={orders} labelsLive={labelsLive} onStatusChange={updateOrderStatus} onSaveTracking={saveOrderTracking} onLabelCreated={onLabelCreated} />
+          <OrdersTab orders={orders} labelsLive={labelsLive} onStatusChange={updateOrderStatus} onSaveTracking={saveOrderTracking} onLabelCreated={onLabelCreated} onRefresh={() => load(true)} />
         )}
         {tab === "newsletter" && <NewsletterTab subscribers={subscribers} />}
         {tab === "affiliates" && <AffiliatesTab />}
@@ -515,7 +526,11 @@ function printPackingList(order: Order) {
   const rows = (order.items ?? [])
     .map((i) => `<tr><td>${escHtml(i.name)}${i.concentration ? ` · ${escHtml(i.concentration)}` : ""}</td><td class="c">${escHtml(i.quantity)}</td><td class="c box"></td></tr>`)
     .join("");
-  const method = order.shipping_method === "overnight" ? "UPS Next Day Air (overnight)" : "UPS Ground";
+  const pickup = order.shipping_method === "pickup";
+  const method = pickup ? "In-store pickup" : order.shipping_method === "overnight" ? "UPS Next Day Air (overnight)" : "UPS Ground";
+  const payment = order.payment_method
+    ? `<br><span class="muted">Payment: ${escHtml(PAYMENT_LABELS[order.payment_method] ?? order.payment_method)}${order.payment_status === "paid" ? " · Paid" : " · Not paid yet"}</span>`
+    : "";
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Packing list ${escHtml(order.id)}</title>
 <style>
   body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:32px;font-size:13px}
@@ -532,10 +547,12 @@ function printPackingList(order: Order) {
   <div style="text-align:right"><strong>PACKING LIST</strong><br>Order #${escHtml(order.id)}<br><span class="muted">${escHtml(fmt(order.created_at))}</span></div>
 </header>
 <div class="grid">
-  <div><h1>Ship to</h1>${escHtml(order.name)}${order.company ? `<br>${escHtml(order.company)}` : ""}<br>${escHtml(order.address)}${order.phone ? `<br>${escHtml(order.phone)}` : ""}</div>
-  <div><h1>Shipping</h1>${escHtml(method)}<br><span class="muted">${units} ${units === 1 ? "unit" : "units"}</span>${order.tracking_number ? `<br>Tracking: ${escHtml(order.tracking_number)}` : ""}</div>
+  <div><h1>${pickup ? "Customer" : "Ship to"}</h1>${escHtml(order.name)}${order.company ? `<br>${escHtml(order.company)}` : ""}${pickup ? "" : `<br>${escHtml(order.address)}`}${order.phone ? `<br>${escHtml(order.phone)}` : ""}${pickup && order.email ? `<br>${escHtml(order.email)}` : ""}</div>
+  <div><h1>${pickup ? "Delivery" : "Shipping"}</h1>${escHtml(method)}<br><span class="muted">${units} ${units === 1 ? "unit" : "units"}</span>${payment}${order.tracking_number ? `<br>Tracking: ${escHtml(order.tracking_number)}` : ""}</div>
 </div>
+${order.notes ? `<p><strong>Notes:</strong> ${escHtml(order.notes)}</p>` : ""}
 <table><thead><tr><th>Product</th><th class="c">Qty</th><th class="c">Packed</th></tr></thead><tbody>${rows}</tbody></table>
+${pickup ? `<p style="margin-top:28px">Received by: ______________________________ &nbsp; Date: ______________</p>` : ""}
 <div class="note">
   All products sold on this website are intended for research and identification purposes only. These products are not intended for human dosing, injection, or ingestion.<br>
   Certificates of Analysis: ${escHtml(origin.replace(/^https?:\/\//, ""))}/quality · Questions about this order: ${escHtml(CONTACT.email)} · ${escHtml(CONTACT.phone)}
@@ -552,14 +569,26 @@ function OrdersTab({
   onStatusChange,
   onSaveTracking,
   onLabelCreated,
+  onRefresh,
 }: {
   orders: Order[];
   labelsLive: boolean;
   onStatusChange: (id: string, status: string) => void;
   onSaveTracking: (id: string, tracking_number: string, tracking_url: string) => Promise<void>;
   onLabelCreated: (id: string, label: { labelUrl: string; trackingNumber?: string; trackingUrl?: string }) => void;
+  onRefresh: () => void;
 }) {
+  const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
+
+  async function markPaid(id: string) {
+    await fetch("/api/admin/orders", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, payment_status: "paid" }),
+    });
+    onRefresh();
+  }
   const [view, setView] = useState<OrderView>("toship");
   const [open, setOpen] = useState<string | null>(null);
 
@@ -633,8 +662,25 @@ function OrdersTab({
         })}
       </div>
 
+      {creating && (
+        <ManualOrderForm
+          onClose={() => setCreating(false)}
+          onCreated={(id) => { setCreating(false); setOpen(id); setView("toship"); onRefresh(); }}
+        />
+      )}
+
       {/* Search + tools */}
       <div className="flex flex-wrap gap-3">
+        {!creating && (
+          <button
+            onClick={() => setCreating(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-opacity hover:opacity-80"
+            style={{ background: "#1D1D1F", color: "#FFFFFF" }}
+          >
+            <Plus className="w-4 h-4" />
+            New order (WhatsApp / store)
+          </button>
+        )}
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -659,7 +705,8 @@ function OrdersTab({
       ) : (
         <div className="rounded-2xl overflow-hidden" style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.08)" }}>
           {filtered.map((order, idx) => {
-            const sc = STATUS_CONFIG[order.status] ?? STATUS_CONFIG.pending;
+            const baseSc = STATUS_CONFIG[order.status] ?? STATUS_CONFIG.pending;
+            const sc = order.shipping_method === "pickup" && order.status === "delivered" ? { ...baseSc, label: "Picked up" } : baseSc;
             const Icon = sc.icon;
             const isOpen = open === order.id;
             const units = (order.items ?? []).reduce((n, i) => n + i.quantity, 0);
@@ -676,6 +723,16 @@ function OrdersTab({
                     {order.shipping_method === "overnight" && (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style={{ background: "#FFF1E0", color: "#B45309" }}>
                         OVERNIGHT
+                      </span>
+                    )}
+                    {order.shipping_method === "pickup" && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style={{ background: "rgba(124,58,237,0.10)", color: "#6D28D9" }}>
+                        PICKUP
+                      </span>
+                    )}
+                    {order.channel === "manual" && order.payment_status !== "paid" && order.status !== "cancelled" && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style={{ background: "rgba(192,57,43,0.08)", color: "#C0392B" }}>
+                        NOT PAID
                       </span>
                     )}
                   </span>
@@ -727,9 +784,21 @@ function OrdersTab({
                             )}
                           </p>
                         )}
-                        <p className="text-xs mb-3" style={{ color: "#1D1D1F" }}>
-                          <span style={{ color: "#9E9EA8" }}>Ship to: </span>{order.address}
+                        <p className="text-xs mb-0.5" style={{ color: "#1D1D1F" }}>
+                          <span style={{ color: "#9E9EA8" }}>{order.shipping_method === "pickup" ? "Delivery: " : "Ship to: "}</span>{order.address}
                         </p>
+                        {order.payment_method && (
+                          <p className="text-xs mb-0.5" style={{ color: "#1D1D1F" }}>
+                            <span style={{ color: "#9E9EA8" }}>Payment: </span>
+                            {PAYMENT_LABELS[order.payment_method] ?? order.payment_method} · {order.payment_status === "paid" ? "Paid" : "Not paid yet"}
+                          </p>
+                        )}
+                        {order.notes && (
+                          <p className="text-xs mb-0.5" style={{ color: "#1D1D1F" }}>
+                            <span style={{ color: "#9E9EA8" }}>Notes: </span>{order.notes}
+                          </p>
+                        )}
+                        <div className="mb-3" />
                         <div className="space-y-1 max-w-xl">
                           {(order.items ?? []).map((item, j) => (
                             <div key={j} className="flex items-center gap-2 text-xs" style={{ color: "#6E6E73" }}>
@@ -765,14 +834,32 @@ function OrdersTab({
                         >
                           <Printer className="w-3.5 h-3.5" /> Packing list
                         </button>
+                        {order.channel === "manual" && order.payment_status !== "paid" && order.status !== "cancelled" && (
+                          <button
+                            onClick={() => markPaid(order.id)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-80"
+                            style={{ background: "#1B7A45", color: "#FFFFFF" }}
+                          >
+                            <DollarSign className="w-3.5 h-3.5" /> Mark paid
+                          </button>
+                        )}
+                        {order.shipping_method === "pickup" && order.status === "processing" && (
+                          <button
+                            onClick={() => onStatusChange(order.id, "delivered")}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-80"
+                            style={{ background: "#1D1D1F", color: "#FFFFFF" }}
+                          >
+                            <Check className="w-3.5 h-3.5" /> Mark picked up
+                          </button>
+                        )}
                       </div>
                     </div>
 
                     {/* Shipping: one-click label with a live Shippo key, otherwise enter the tracking number by hand. */}
-                    {labelsLive && order.payment_status === "paid" && order.status !== "cancelled" && (
+                    {labelsLive && order.shipping_method !== "pickup" && order.payment_status === "paid" && order.status !== "cancelled" && (
                       <LabelPanel order={order} onCreated={onLabelCreated} />
                     )}
-                    {(order.status === "processing" || order.status === "shipped") && !order.label_url && (
+                    {order.shipping_method !== "pickup" && (order.status === "processing" || order.status === "shipped") && !order.label_url && (
                       <TrackingForm order={order} onSave={onSaveTracking} />
                     )}
                   </div>
@@ -782,6 +869,203 @@ function OrdersTab({
           })}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ─── Manual order (WhatsApp / phone / in store) ─────────── */
+interface CatalogRow { slug: string; name: string; concentration: string; price: number; stock_count?: number | null; visible?: boolean }
+interface ManualLine { slug: string; quantity: number; price: string }
+
+function ManualOrderForm({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+  const [catalog, setCatalog] = useState<CatalogRow[]>([]);
+  const [lines, setLines] = useState<ManualLine[]>([]);
+  const [pick, setPick] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [fulfillment, setFulfillment] = useState<"pickup" | "ship">("pickup");
+  const [address, setAddress] = useState("");
+  const [shipping, setShipping] = useState("0");
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [paid, setPaid] = useState(true);
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/admin/products")
+      .then((r) => r.json())
+      .then((d) => setCatalog(((d.products ?? []) as CatalogRow[]).filter((p) => p.visible !== false)))
+      .catch(() => setError("Could not load products"));
+  }, []);
+
+  const find = (slug: string) => catalog.find((p) => p.slug === slug);
+  const goods = lines.reduce((s, l) => s + (Number(l.price) || 0) * l.quantity, 0);
+  const total = goods + (fulfillment === "ship" ? Number(shipping) || 0 : 0);
+
+  function addLine(slug: string) {
+    const p = find(slug);
+    if (!p) return;
+    setLines((prev) =>
+      prev.some((l) => l.slug === slug)
+        ? prev.map((l) => (l.slug === slug ? { ...l, quantity: l.quantity + 1 } : l))
+        : [...prev, { slug, quantity: 1, price: String(p.price) }],
+    );
+    setPick("");
+  }
+
+  async function submit() {
+    setError("");
+    if (!name.trim()) return setError("Customer name is required");
+    if (lines.length === 0) return setError("Add at least one product");
+    if (fulfillment === "ship" && !address.trim()) return setError("Shipping address is required");
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name, phone, email, fulfillment, address, shipping, paid, notes,
+          payment_method: paymentMethod,
+          items: lines.map((l) => ({ slug: l.slug, quantity: l.quantity, price: Number(l.price) })),
+        }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Could not create the order");
+      onCreated(d.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create the order");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const input = "w-full px-3 py-2 rounded-lg text-sm border focus:outline-none";
+  const inputStyle = { background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" };
+  const label = "text-xs mb-1 font-medium block";
+
+  return (
+    <div className="rounded-2xl p-4 sm:p-5 space-y-4" style={{ background: "#FFFFFF", border: "1px solid rgba(0,0,0,0.10)" }}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="font-bold text-base" style={{ color: "#1D1D1F" }}>New order (WhatsApp / store)</h2>
+          <p className="text-xs" style={{ color: "#6E6E73" }}>For sales made outside the website. Units leave stock when you save. No email is sent to the customer.</p>
+        </div>
+        <button onClick={onClose} className="text-sm px-3 py-1.5 rounded-lg hover:opacity-70" style={{ border: "1px solid rgba(0,0,0,0.12)", color: "#1D1D1F" }}>Cancel</button>
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-3">
+        <div>
+          <span className={label} style={{ color: "#6E6E73" }}>Customer name *</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} className={input} style={inputStyle} />
+        </div>
+        <div>
+          <span className={label} style={{ color: "#6E6E73" }}>Phone / WhatsApp</span>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} className={input} style={inputStyle} />
+        </div>
+        <div>
+          <span className={label} style={{ color: "#6E6E73" }}>Email (optional)</span>
+          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" className={input} style={inputStyle} />
+        </div>
+      </div>
+
+      <div>
+        <span className={label} style={{ color: "#6E6E73" }}>Products *</span>
+        <select value={pick} onChange={(e) => addLine(e.target.value)} className={input} style={inputStyle}>
+          <option value="">+ Add a product…</option>
+          {catalog.map((p) => (
+            <option key={p.slug} value={p.slug}>
+              {p.name} {p.concentration} — ${Number(p.price).toFixed(2)}{p.stock_count != null ? ` · ${p.stock_count} in stock` : ""}
+            </option>
+          ))}
+        </select>
+        {lines.length > 0 && (
+          <div className="mt-2 space-y-2">
+            {lines.map((l) => {
+              const p = find(l.slug);
+              return (
+                <div key={l.slug} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="flex-1 min-w-40" style={{ color: "#1D1D1F" }}>{p?.name} {p?.concentration}</span>
+                  <label className="flex items-center gap-1 text-xs" style={{ color: "#6E6E73" }}>
+                    Qty
+                    <input
+                      type="number" min={1} value={l.quantity}
+                      onChange={(e) => setLines((prev) => prev.map((x) => (x.slug === l.slug ? { ...x, quantity: Math.max(1, Math.floor(Number(e.target.value)) || 1) } : x)))}
+                      className="w-16 px-2 py-1.5 rounded-lg text-sm border" style={inputStyle}
+                    />
+                  </label>
+                  <label className="flex items-center gap-1 text-xs" style={{ color: "#6E6E73" }}>
+                    Unit $
+                    <input
+                      type="number" min={0} step="0.01" value={l.price}
+                      onChange={(e) => setLines((prev) => prev.map((x) => (x.slug === l.slug ? { ...x, price: e.target.value } : x)))}
+                      className="w-24 px-2 py-1.5 rounded-lg text-sm border" style={inputStyle}
+                    />
+                  </label>
+                  <button onClick={() => setLines((prev) => prev.filter((x) => x.slug !== l.slug))} aria-label="Remove" className="p-1.5 rounded-lg hover:opacity-70">
+                    <Trash2 className="w-4 h-4" style={{ color: "#C0392B" }} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-3">
+        <div>
+          <span className={label} style={{ color: "#6E6E73" }}>Delivery</span>
+          <select value={fulfillment} onChange={(e) => setFulfillment(e.target.value as "pickup" | "ship")} className={input} style={inputStyle}>
+            <option value="pickup">In-store pickup</option>
+            <option value="ship">Ship to customer</option>
+          </select>
+        </div>
+        <div>
+          <span className={label} style={{ color: "#6E6E73" }}>Payment method</span>
+          <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className={input} style={inputStyle}>
+            {Object.entries(PAYMENT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </div>
+        <label className="flex items-center gap-2 text-sm sm:mt-6" style={{ color: "#1D1D1F" }}>
+          <input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} />
+          Already paid
+        </label>
+      </div>
+
+      {fulfillment === "ship" && (
+        <div className="grid sm:grid-cols-[1fr_140px] gap-3">
+          <div>
+            <span className={label} style={{ color: "#6E6E73" }}>Shipping address *</span>
+            <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, city, state ZIP" className={`${input} placeholder:text-[#B5B5BA]`} style={inputStyle} />
+          </div>
+          <div>
+            <span className={label} style={{ color: "#6E6E73" }}>Shipping $</span>
+            <input type="number" min={0} step="0.01" value={shipping} onChange={(e) => setShipping(e.target.value)} className={input} style={inputStyle} />
+          </div>
+        </div>
+      )}
+
+      <div>
+        <span className={label} style={{ color: "#6E6E73" }}>Notes (optional, prints on the packing list)</span>
+        <input value={notes} onChange={(e) => setNotes(e.target.value)} className={input} style={inputStyle} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p className="text-sm" style={{ color: "#1D1D1F" }}>Total: <strong>${total.toFixed(2)}</strong></p>
+        <div className="flex items-center gap-3">
+          {error && <span className="text-xs" style={{ color: "#C0392B" }}>{error}</span>}
+          <button
+            onClick={submit}
+            disabled={saving}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40"
+            style={{ background: "#1D1D1F", color: "#FFFFFF" }}
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+            Create order
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
