@@ -24,7 +24,7 @@ export async function GET() {
   return NextResponse.json({ orders: data ?? [], labelsLive });
 }
 
-const PAYMENT_METHODS = ["cash", "zelle", "card", "square_link", "other"];
+const PAYMENT_METHODS = ["transfer", "cash", "zelle", "card", "square_link", "other"];
 
 /**
  * Creates an order for a sale made outside the website (WhatsApp, phone, in store).

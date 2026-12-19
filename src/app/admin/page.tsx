@@ -94,6 +94,7 @@ const ORDER_VIEWS = [
 type OrderView = (typeof ORDER_VIEWS)[number]["key"];
 
 const PAYMENT_LABELS: Record<string, string> = {
+  transfer: "Bank transfer",
   cash: "Cash",
   zelle: "Zelle",
   card: "Card (in store)",
@@ -887,7 +888,7 @@ function ManualOrderForm({ onClose, onCreated }: { onClose: () => void; onCreate
   const [fulfillment, setFulfillment] = useState<"pickup" | "ship">("pickup");
   const [address, setAddress] = useState("");
   const [shipping, setShipping] = useState("0");
-  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [paymentMethod, setPaymentMethod] = useState("transfer");
   const [paid, setPaid] = useState(true);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
