@@ -1,4 +1,11 @@
 import { SOCIAL } from "@/lib/contact";
+import T from "./T";
+
+const BRAND_BG: Record<string, string> = {
+  Instagram: "linear-gradient(45deg, #F58529 0%, #DD2A7B 45%, #8134AF 75%, #515BD4 100%)",
+  TikTok: "#000000",
+  Facebook: "#1877F2",
+};
 
 const PATHS: Record<string, string> = {
   Instagram:
@@ -9,27 +16,44 @@ const PATHS: Record<string, string> = {
     "M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0022 12z",
 };
 
-/** Round social icons for the footer; profiles without a link are left out. */
+/** "@handle" from a profile URL, e.g. https://www.instagram.com/aurogenbiotech/ → @aurogenbiotech. */
+function handle(href: string) {
+  const last = href.replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop() ?? "";
+  return last ? (last.startsWith("@") ? last : `@${last}`) : "";
+}
+
+/** Social profiles for the footer, shown as pills with the icon and the handle; profiles without a link are left out. */
 export default function SocialIcons() {
   const links = SOCIAL.filter((s) => s.href);
   if (links.length === 0) return null;
   return (
-    <div className="flex items-center justify-center lg:justify-start gap-3 mt-5">
-      {links.map((s) => (
-        <a
-          key={s.name}
-          href={s.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={s.name}
-          className="w-9 h-9 rounded-full flex items-center justify-center transition-colors text-gray-400 hover:text-white"
-          style={{ border: "1px solid rgba(255,255,255,0.18)" }}
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-            <path d={PATHS[s.name]} />
-          </svg>
-        </a>
-      ))}
+    <div className="mt-6">
+      <h4 className="text-white font-bold text-xs tracking-widest mb-3 uppercase">
+        <T en="Follow us" es="Síguenos" />
+      </h4>
+      <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+        {links.map((s) => (
+          <a
+            key={s.name}
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${s.name} ${handle(s.href)}`}
+            className="group inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full text-sm transition-all duration-200 hover:-translate-y-0.5"
+            style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "#E5E5EA" }}
+          >
+            <span
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform duration-200 group-hover:scale-105"
+              style={{ background: BRAND_BG[s.name] }}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d={PATHS[s.name]} />
+              </svg>
+            </span>
+            <span className="font-medium group-hover:text-white">{handle(s.href)}</span>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
