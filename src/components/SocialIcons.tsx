@@ -3,7 +3,7 @@ import T from "./T";
 
 const BRAND_BG: Record<string, string> = {
   Instagram: "linear-gradient(45deg, #F58529 0%, #DD2A7B 45%, #8134AF 75%, #515BD4 100%)",
-  TikTok: "#000000",
+  TikTok: "#000000",  // ringed so it stands out on the dark footer
   Facebook: "#1877F2",
 };
 
@@ -38,19 +38,19 @@ export default function SocialIcons() {
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${s.name} ${handle(s.href)}`}
+            aria-label={`${s.name} ${s.label ?? handle(s.href)}`}
             className="group inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full text-sm transition-all duration-200 hover:-translate-y-0.5"
             style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "#E5E5EA" }}
           >
             <span
               className="w-8 h-8 rounded-full flex items-center justify-center text-white transition-transform duration-200 group-hover:scale-105"
-              style={{ background: BRAND_BG[s.name] }}
+              style={{ background: BRAND_BG[s.name], boxShadow: s.name === "TikTok" ? "inset 0 0 0 1px rgba(255,255,255,0.25)" : undefined }}
             >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                 <path d={PATHS[s.name]} />
               </svg>
             </span>
-            <span className="font-medium group-hover:text-white">{handle(s.href)}</span>
+            <span className="font-medium group-hover:text-white">{s.label ?? handle(s.href)}</span>
           </a>
         ))}
       </div>

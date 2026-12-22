@@ -9,8 +9,9 @@ export const CONTACT = {
 };
 
 /** Social profiles shown as icons in the footer. An empty link hides that icon. */
-export const SOCIAL: { name: "Instagram" | "TikTok" | "Facebook"; href: string }[] = [
+/** label: text on the button; leave it out to show the @handle taken from the link. */
+export const SOCIAL: { name: "Instagram" | "TikTok" | "Facebook"; href: string; label?: string }[] = [
   { name: "Instagram", href: "https://www.instagram.com/aurogenbiotech/" },
-  { name: "TikTok", href: "" },
+  { name: "TikTok", href: "https://www.tiktok.com/@aurogenbiotech" },
   { name: "Facebook", href: "" },
 ];
