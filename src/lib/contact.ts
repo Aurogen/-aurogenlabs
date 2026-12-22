@@ -7,3 +7,10 @@ export const CONTACT = {
   phoneHref: "+13026121406",
   email: "support@aurogenbio.com",
 };
+
+/** Social profiles shown as icons in the footer. An empty link hides that icon. */
+export const SOCIAL: { name: "Instagram" | "TikTok" | "Facebook"; href: string }[] = [
+  { name: "Instagram", href: "" },
+  { name: "TikTok", href: "" },
+  { name: "Facebook", href: "" },
+];

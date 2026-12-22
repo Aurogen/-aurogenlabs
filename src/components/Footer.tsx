@@ -3,6 +3,7 @@ import Logo from "./Logo";
 import NewsletterForm from "./NewsletterForm";
 import T from "./T";
 import { CONTACT } from "@/lib/contact";
+import SocialIcons from "./SocialIcons";
 
 const LINKS = [
   {
@@ -92,6 +93,7 @@ export default function Footer() {
               <p><a href={`tel:${CONTACT.phoneHref}`} className="hover:text-gray-200 transition-colors">{CONTACT.phone}</a></p>
               <p><a href={`mailto:${CONTACT.email}`} className="hover:text-gray-200 transition-colors">{CONTACT.email}</a></p>
             </address>
+            <SocialIcons />
           </div>
 
           {/* Nav columns */}
