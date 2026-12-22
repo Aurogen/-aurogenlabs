@@ -9,7 +9,7 @@ const HIDDEN_ON = ["/admin", "/checkout", "/sign-in", "/sign-up"];
 
 interface Flake { x: number; y: number; r: number; speed: number; drift: number; phase: number; alpha: number }
 
-/** Light falling snow over the page. Never blocks clicks; off for reduced-motion users and after the holiday season. */
+/** Light falling snow over the page. Never blocks clicks; gentler for reduced-motion users; off after the holiday season. */
 export default function Snowfall() {
   const ref = useRef<HTMLCanvasElement>(null);
   const pathname = usePathname();
@@ -19,7 +19,8 @@ export default function Snowfall() {
     const canvas = ref.current;
     if (!canvas || hidden) return;
     if (!isHolidaySeason()) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Reduced-motion devices (often Windows with animation effects off) still get snow, just fewer and slower flakes.
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -41,8 +42,8 @@ export default function Snowfall() {
       x: Math.random() * w,
       y: anyY ? Math.random() * h : -10,
       r: 1.4 + Math.random() * 2.8,
-      speed: 20 + Math.random() * 45,
-      drift: 8 + Math.random() * 18,
+      speed: (20 + Math.random() * 45) * (calm ? 0.5 : 1),
+      drift: (8 + Math.random() * 18) * (calm ? 0.5 : 1),
       phase: Math.random() * Math.PI * 2,
       alpha: 0.55 + Math.random() * 0.45,
     });
@@ -52,7 +53,7 @@ export default function Snowfall() {
       canvas.width = w * dpr; canvas.height = h * dpr;
       canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(90, Math.max(30, (w * h) / 16000)));
+      const count = Math.round(Math.min(90, Math.max(30, (w * h) / 16000)) * (calm ? 0.6 : 1));
       flakes = Array.from({ length: count }, () => make(true));
     };
     const frame = (now: number) => {
