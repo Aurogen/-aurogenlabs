@@ -10,7 +10,7 @@ export const CONTACT = {
 
 /** Social profiles shown as icons in the footer. An empty link hides that icon. */
 export const SOCIAL: { name: "Instagram" | "TikTok" | "Facebook"; href: string }[] = [
-  { name: "Instagram", href: "" },
+  { name: "Instagram", href: "https://www.instagram.com/aurogenbiotech/" },
   { name: "TikTok", href: "" },
   { name: "Facebook", href: "" },
 ];
