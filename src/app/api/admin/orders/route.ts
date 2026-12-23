@@ -77,7 +77,17 @@ export async function POST(req: NextRequest) {
     price: l.price,
   }));
   const goods = items.reduce((s, i) => s + i.price * i.quantity, 0);
-  const total = Math.round((goods + shipping) * 100) / 100;
+  // Discount typed in by the admin (a store code or a custom one): a percent of the products or a fixed amount,
+  // never more than the products. Shipping is not discounted. A code's use count is not changed.
+  const d = body?.discount;
+  const dType = d?.type === "fixed" ? "fixed" : "percentage";
+  const dValue = Math.max(0, Number(d?.value) || 0);
+  const rawDiscount = !d ? 0 : dType === "percentage" ? (goods * Math.min(dValue, 100)) / 100 : dValue;
+  const discountAmount = Math.round(Math.min(rawDiscount, goods) * 100) / 100;
+  const discountCode = discountAmount > 0
+    ? (String(d?.code ?? "").trim().toUpperCase().slice(0, 40) || (dType === "percentage" ? `MANUAL ${dValue}%` : "MANUAL"))
+    : null;
+  const total = Math.round((goods - discountAmount + shipping) * 100) / 100;
   const id = `POS-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
 
   const row: Record<string, unknown> = {
@@ -92,6 +102,7 @@ export async function POST(req: NextRequest) {
     payment_status: paid ? "paid" : "pending",
     shipping_amount: shipping,
     shipping_method: pickup ? "pickup" : "standard",
+    ...(discountAmount > 0 ? { discount_code: discountCode, discount_amount: discountAmount } : {}),
     phone: phone || null,
     channel: "manual",
     payment_method: paymentMethod,

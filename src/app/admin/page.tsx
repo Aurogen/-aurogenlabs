@@ -59,6 +59,8 @@ interface Order {
   channel?: string | null;
   payment_method?: string | null;
   notes?: string | null;
+  discount_code?: string | null;
+  discount_amount?: number | null;
 }
 interface Stats {
   totalOrders: number;
@@ -810,6 +812,13 @@ function OrdersTab({
                               </span>
                             </div>
                           ))}
+                          {Number(order.discount_amount) > 0 && (
+                            <div className="flex items-center gap-2 text-xs" style={{ color: "#1B7A45" }}>
+                              <Tag className="w-3 h-3 shrink-0" />
+                              Discount{order.discount_code ? ` (${order.discount_code})` : ""}
+                              <span className="ml-auto">−${Number(order.discount_amount).toFixed(2)}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -875,8 +884,14 @@ function OrdersTab({
 }
 
 /* ─── Manual order (WhatsApp / phone / in store) ─────────── */
+/** Dollars off for a manual order: a percent of the products, or a fixed amount, never more than the products. */
+function manualDiscount(goods: number, type: "percentage" | "fixed", value: number) {
+  const raw = type === "percentage" ? (goods * Math.min(Math.max(value, 0), 100)) / 100 : Math.max(value, 0);
+  return Math.round(Math.min(raw, goods) * 100) / 100;
+}
 interface CatalogRow { slug: string; name: string; concentration: string; price: number; stock_count?: number | null; visible?: boolean }
 interface ManualLine { slug: string; quantity: number; price: string }
+interface DiscountChoice { code: string; type: "percentage" | "fixed"; value: number; active?: boolean }
 
 function ManualOrderForm({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const [catalog, setCatalog] = useState<CatalogRow[]>([]);
@@ -891,6 +906,10 @@ function ManualOrderForm({ onClose, onCreated }: { onClose: () => void; onCreate
   const [paymentMethod, setPaymentMethod] = useState("transfer");
   const [paid, setPaid] = useState(true);
   const [notes, setNotes] = useState("");
+  const [codes, setCodes] = useState<DiscountChoice[]>([]);
+  const [discountPick, setDiscountPick] = useState(""); // "" none · "custom" · or a code
+  const [discountType, setDiscountType] = useState<"percentage" | "fixed">("percentage");
+  const [discountValue, setDiscountValue] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -899,11 +918,23 @@ function ManualOrderForm({ onClose, onCreated }: { onClose: () => void; onCreate
       .then((r) => r.json())
       .then((d) => setCatalog(((d.products ?? []) as CatalogRow[]).filter((p) => p.visible !== false)))
       .catch(() => setError("Could not load products"));
+    fetch("/api/admin/discount-codes")
+      .then((r) => r.json())
+      .then((d) => setCodes(((d.codes ?? []) as DiscountChoice[]).filter((c) => c.active !== false)))
+      .catch(() => {});
   }, []);
 
   const find = (slug: string) => catalog.find((p) => p.slug === slug);
   const goods = lines.reduce((s, l) => s + (Number(l.price) || 0) * l.quantity, 0);
-  const total = goods + (fulfillment === "ship" ? Number(shipping) || 0 : 0);
+  const discount = discountPick ? manualDiscount(goods, discountType, Number(discountValue) || 0) : 0;
+  const total = goods - discount + (fulfillment === "ship" ? Number(shipping) || 0 : 0);
+
+  function pickDiscount(v: string) {
+    setDiscountPick(v);
+    const c = codes.find((x) => x.code === v);
+    if (c) { setDiscountType(c.type); setDiscountValue(String(c.value)); }
+    else if (v === "custom") { setDiscountType("percentage"); setDiscountValue(""); }
+  }
 
   function addLine(slug: string) {
     const p = find(slug);
@@ -928,6 +959,9 @@ function ManualOrderForm({ onClose, onCreated }: { onClose: () => void; onCreate
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name, phone, email, fulfillment, address, shipping, paid, notes,
+          discount: discountPick && Number(discountValue) > 0
+            ? { type: discountType, value: Number(discountValue), code: discountPick === "custom" ? "" : discountPick }
+            : null,
           payment_method: paymentMethod,
           items: lines.map((l) => ({ slug: l.slug, quantity: l.quantity, price: Number(l.price) })),
         }),
@@ -1047,13 +1081,62 @@ function ManualOrderForm({ onClose, onCreated }: { onClose: () => void; onCreate
         </div>
       )}
 
+      <div className="grid sm:grid-cols-3 gap-3">
+        <div>
+          <span className={label} style={{ color: "#6E6E73" }}>Discount</span>
+          <select value={discountPick} onChange={(e) => pickDiscount(e.target.value)} className={input} style={inputStyle}>
+            <option value="">No discount</option>
+            {codes.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} — {c.type === "percentage" ? `${Number(c.value)}%` : `$${Number(c.value).toFixed(2)}`} off
+              </option>
+            ))}
+            <option value="custom">Custom discount…</option>
+          </select>
+        </div>
+        {discountPick && (
+          <>
+            <div>
+              <span className={label} style={{ color: "#6E6E73" }}>Type</span>
+              <select
+                value={discountType}
+                onChange={(e) => setDiscountType(e.target.value as "percentage" | "fixed")}
+                disabled={discountPick !== "custom"}
+                className={`${input} disabled:opacity-60`}
+                style={inputStyle}
+              >
+                <option value="percentage">Percent (%)</option>
+                <option value="fixed">Amount ($)</option>
+              </select>
+            </div>
+            <div>
+              <span className={label} style={{ color: "#6E6E73" }}>{discountType === "percentage" ? "Percent off" : "Dollars off"}</span>
+              <input
+                type="number" min={0} step="0.01" value={discountValue}
+                onChange={(e) => setDiscountValue(e.target.value)}
+                readOnly={discountPick !== "custom"}
+                className={`${input} read-only:opacity-60`}
+                style={inputStyle}
+              />
+            </div>
+          </>
+        )}
+      </div>
+
       <div>
         <span className={label} style={{ color: "#6E6E73" }}>Notes (optional, prints on the packing list)</span>
         <input value={notes} onChange={(e) => setNotes(e.target.value)} className={input} style={inputStyle} />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <p className="text-sm" style={{ color: "#1D1D1F" }}>Total: <strong>${total.toFixed(2)}</strong></p>
+        <p className="text-sm" style={{ color: "#1D1D1F" }}>
+          {discount > 0 && (
+            <span className="mr-3" style={{ color: "#1B7A45" }}>
+              Discount: −${discount.toFixed(2)}
+            </span>
+          )}
+          Total: <strong>${total.toFixed(2)}</strong>
+        </p>
         <div className="flex items-center gap-3">
           {error && <span className="text-xs" style={{ color: "#C0392B" }}>{error}</span>}
           <button
