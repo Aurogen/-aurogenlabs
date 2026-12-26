@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase-server";
 import { sendAffiliateReceived, sendAdminPartnerApplication } from "@/lib/email";
 import { loadPartnerForm } from "@/lib/partner-form-server";
-import { answerToText, validateAnswers } from "@/lib/partner-form";
+import { answerToText, validateAnswers, withFixedQuestions } from "@/lib/partner-form";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Please enter your name and a valid email." }, { status: 400 });
     }
 
-    const form = await loadPartnerForm();
+    const form = withFixedQuestions(await loadPartnerForm());
     if (!form.enabled) {
       return NextResponse.json({ error: "Applications are currently closed." }, { status: 403 });
     }

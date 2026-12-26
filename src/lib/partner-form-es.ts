@@ -2,6 +2,11 @@
 // answers are still sent with the English option values. Text an admin writes in the panel has
 // no entry here, so it is shown as written.
 const ES: Record<string, string> = {
+  "Who referred you?": "¿Quién te refirió?",
+  "Name of the person who referred you": "Nombre de la persona que te refirió",
+  "Leave it blank if nobody referred you.": "Déjalo en blanco si nadie te refirió.",
+  "I commit to following Aurogen Biotech on Instagram and TikTok and to reposting our posts on my social media.":
+    "Me comprometo a seguir a Aurogen Biotech en Instagram y TikTok y a repostear sus publicaciones en mis redes sociales.",
   "Apply to become a partner": "Solicita ser partner",
   "Tell us about you and your audience. Our team reviews every application and replies by email within a few business days.":
     "Cuéntanos sobre ti y tu audiencia. Nuestro equipo revisa cada solicitud y responde por correo en unos pocos días hábiles.",

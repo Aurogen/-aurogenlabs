@@ -42,7 +42,29 @@ export interface ApplicationAnswer {
 }
 
 /** Name and email are always asked: they identify the applicant and become the affiliate account. */
-export const FIXED_FIELD_IDS = ["name", "email"] as const;
+export const FIXED_FIELD_IDS = ["name", "email", "referred_by", "social_commit"] as const;
+
+/** Asked on every application after the admin's questions (not editable in the form builder). */
+export const REFERRAL_FIELD: FormField = {
+  id: "referred_by",
+  type: "text",
+  label: "Who referred you?",
+  placeholder: "Name of the person who referred you",
+  help: "Leave it blank if nobody referred you.",
+  required: false,
+};
+export const SOCIAL_FIELD: FormField = {
+  id: "social_commit",
+  type: "consent",
+  label: "I commit to following Aurogen Biotech on Instagram and TikTok and to reposting our posts on my social media.",
+  required: true,
+};
+
+/** The form as applicants see it: the admin's questions plus the fixed referral and social questions. */
+export function withFixedQuestions(config: PartnerFormConfig): PartnerFormConfig {
+  const own = config.fields.filter((f) => f.id !== REFERRAL_FIELD.id && f.id !== SOCIAL_FIELD.id);
+  return { ...config, fields: [...own, REFERRAL_FIELD, SOCIAL_FIELD] };
+}
 
 /** Country choices for the partner form: our main markets first, then A–Z. */
 export const COUNTRIES = [

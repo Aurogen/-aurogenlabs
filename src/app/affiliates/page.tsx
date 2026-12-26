@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle, ArrowRight, Loader2, Link2, Ticket, Wallet } from "lucide-react";
+import { CheckCircle, ArrowRight, Loader2, Link2, Ticket, Wallet, Check, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import { useUser } from "@clerk/nextjs";
 import { useLanguage } from "@/context/LanguageContext";
 import type { FormField, PartnerFormConfig } from "@/lib/partner-form";
 import { partnerFormText } from "@/lib/partner-form-es";
+import { SOCIAL } from "@/lib/contact";
 import { AFFILIATE_COMMISSION_PCT, AFFILIATE_DEFAULT_PCT } from "@/lib/promos";
 
 const INK = "#1D1D1F";
@@ -29,6 +30,9 @@ export default function PartnersPage() {
   const [email, setEmail] = useState("");
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [honeypot, setHoneypot] = useState("");
+  // Social profiles the applicant opened after ticking the follow-and-repost commitment.
+  const [opened, setOpened] = useState<string[]>([]);
+  const socials = SOCIAL.filter((x) => x.href && (x.name === "Instagram" || x.name === "TikTok"));
   const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
   const [error, setError] = useState("");
 
@@ -52,6 +56,10 @@ export default function PartnersPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (status === "loading") return;
+    if (answers.social_commit === true && socials.some((x) => !opened.includes(x.name))) {
+      setError(t("Open our Instagram and TikTok, follow us there, then submit again.", "Abre nuestro Instagram y TikTok, síguenos y vuelve a enviar."));
+      return;
+    }
     setStatus("loading");
     setError("");
     try {
@@ -201,7 +209,35 @@ export default function PartnersPage() {
                 </div>
 
                 {form.fields.map((f) => (
-                  <DynamicField key={f.id} field={f} value={answers[f.id]} onChange={(v) => setAnswer(f.id, v)} />
+                  <div key={f.id}>
+                    <DynamicField field={f} value={answers[f.id]} onChange={(v) => setAnswer(f.id, v)} />
+                    {f.id === "social_commit" && answers.social_commit === true && socials.length > 0 && (
+                      <div className="mt-3 ml-7 p-4 rounded-xl" style={{ background: "rgba(22,38,74,0.04)", border: "1px solid rgba(22,38,74,0.12)" }}>
+                        <p className="text-xs mb-3" style={{ color: MUTED }}>
+                          {t("Open each profile, follow us, and turn on notifications so you can repost our new posts:", "Abre cada perfil, síguenos y activa las notificaciones para repostear nuestras publicaciones nuevas:")}
+                        </p>
+                        <div className="flex flex-wrap gap-2.5">
+                          {socials.map((x) => {
+                            const done = opened.includes(x.name);
+                            return (
+                              <a
+                                key={x.name}
+                                href={x.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setOpened((o) => (o.includes(x.name) ? o : [...o, x.name]))}
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                                style={{ background: x.name === "Instagram" ? "linear-gradient(45deg, #F58529 0%, #DD2A7B 45%, #8134AF 75%, #515BD4 100%)" : "#000000" }}
+                              >
+                                {done ? <Check className="w-4 h-4" /> : <ExternalLink className="w-4 h-4" />}
+                                {t(`Follow on ${x.name}`, `Seguir en ${x.name}`)}
+                              </a>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 ))}
 
                 {/* Honeypot for bots */}
