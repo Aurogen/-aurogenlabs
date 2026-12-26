@@ -113,7 +113,7 @@ export async function evaluateDiscount(
   if (data.expires_at && new Date(data.expires_at) < new Date()) {
     return { valid: false, error: "This code has expired" };
   }
-  if (data.max_uses != null && data.uses >= data.max_uses) {
+  if (data.max_uses != null && Number(data.used_count ?? 0) >= data.max_uses) {
     return { valid: false, error: "This code has reached its usage limit" };
   }
   if (data.min_order && subtotal < Number(data.min_order)) {
@@ -246,8 +246,9 @@ export async function priceOrder(
 export async function recordDiscountUse(codeId: string | null) {
   if (!codeId) return;
   const supabase = getServiceClient();
-  const { data } = await supabase.from("discount_codes").select("uses").eq("id", codeId).maybeSingle();
+  // The column is used_count (the admin's Discounts tab shows it).
+  const { data } = await supabase.from("discount_codes").select("used_count").eq("id", codeId).maybeSingle();
   if (!data) return;
-  const { error } = await supabase.from("discount_codes").update({ uses: (data.uses ?? 0) + 1 }).eq("id", codeId);
+  const { error } = await supabase.from("discount_codes").update({ used_count: (data.used_count ?? 0) + 1 }).eq("id", codeId);
   if (error) console.error("Discount uses increment error:", error.message);
 }
