@@ -60,6 +60,8 @@ export default function CheckoutPage() {
   });
   const [ruoAck, setRuoAck] = useState(false);
   const [smsOptIn, setSmsOptIn] = useState(false);
+  // Buyers with no company or lab: stored as "Independent researcher" so the order still names who is buying.
+  const [independent, setIndependent] = useState(false);
   // Contact fields default to the signed-in account until the customer types over them.
   const form = {
     ...edited,
@@ -88,10 +90,11 @@ export default function CheckoutPage() {
   const cartKey = state.items.map((i) => `${i.product.slug}:${i.quantity}`).sort().join(",");
   const discountData = discountRaw && discountRaw.cartKey === cartKey ? discountRaw : null;
 
+  const companyValue = independent ? "Independent researcher" : form.company.trim();
   const filled =
     form.firstName && form.lastName && form.email &&
     form.address && form.city && form.stateField && form.zip && phoneOk &&
-    form.company.trim() && form.researchField && ruoAck;
+    companyValue && form.researchField && ruoAck;
 
   // Tell the buyer exactly what still blocks the pay button.
   const missing = [
@@ -103,7 +106,7 @@ export default function CheckoutPage() {
     !form.city && t("city", "ciudad"),
     !form.stateField && t("state", "estado"),
     !form.zip && t("ZIP code", "código postal"),
-    !form.company.trim() && t("company name", "nombre de la empresa"),
+    !companyValue && t("company name (or tick “No company”)", "nombre de la empresa (o marca “Sin empresa”)"),
     !form.researchField && t("research field", "campo de investigación"),
     !ruoAck && t("research-use acknowledgment checkbox", "casilla de uso en investigación"),
     !agreed && t("terms checkbox", "casilla de términos"),
@@ -179,7 +182,7 @@ export default function CheckoutPage() {
           address: `${form.address}, ${form.city}, ${form.stateField} ${form.zip}`,
           phone: form.phone,
           sms_opt_in: smsOptIn,
-          company: form.company,
+          company: companyValue,
           research_field: form.researchField,
           ruo_ack: ruoAck,
           items: state.items.map((item) => ({ slug: item.product.slug, quantity: item.quantity })),
@@ -290,10 +293,15 @@ export default function CheckoutPage() {
                   <label className={LABEL_CLASS} style={LABEL_STYLE}>{t("Company / Institution", "Empresa / Institución")}</label>
                   <input
                     name="organization" autoComplete="organization" maxLength={120}
-                    value={form.company}
+                    value={independent ? t("Independent researcher", "Investigador independiente") : form.company}
                     onChange={(e) => set("company", e.target.value)}
-                    className={INPUT_CLASS} style={INPUT_STYLE} placeholder={t("Company or lab name", "Nombre de la empresa o laboratorio")}
+                    disabled={independent}
+                    className={`${INPUT_CLASS} disabled:opacity-60`} style={INPUT_STYLE} placeholder={t("Company or lab name", "Nombre de la empresa o laboratorio")}
                   />
+                  <label className="mt-2 flex items-center gap-2 text-xs cursor-pointer select-none" style={{ color: "#6E6E73" }}>
+                    <input type="checkbox" checked={independent} onChange={(e) => setIndependent(e.target.checked)} className="w-4 h-4 accent-[#16264A]" />
+                    {t("No company — I'm buying as an independent researcher", "Sin empresa: compro como investigador independiente")}
+                  </label>
                 </div>
                 <div>
                   <label className={LABEL_CLASS} style={LABEL_STYLE}>{t("Research field", "Campo de investigación")}</label>
